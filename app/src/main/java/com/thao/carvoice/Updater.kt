@@ -56,7 +56,7 @@ object Updater {
         val local = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: ""
         Thread {
             try {
-                val json = JSONObject(httpGet(LATEST_API))
+                val json = JSONObject(Net.withRetry { httpGet(LATEST_API) })
                 val tag = json.getString("tag_name")
                 if (!isNewer(tag, local)) {
                     post("Đang dùng bản mới nhất ($local).")
@@ -83,11 +83,11 @@ object Updater {
                     return@Thread
                 }
                 post("Có bản $tag, đang tải…")
-                install(activity, url)
+                Net.withRetry { install(activity, url) }
                 promptedTag = tag
                 post("Đã tải bản $tag, đang mở màn hình cài đặt…")
             } catch (t: Throwable) {
-                post("Kiểm tra cập nhật lỗi: ${t.javaClass.simpleName}: ${t.message}")
+                post("Kiểm tra cập nhật lỗi: " + Net.describe(t))
             } finally {
                 running = false
             }
@@ -114,6 +114,16 @@ object Updater {
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(context.packageName)
         val sessionId = installer.createSession(params)
+        try {
+            writeAndCommit(context, installer, sessionId, apkUrl)
+        } catch (t: Throwable) {
+            // Tải hỏng giữa chừng: huỷ phiên cài dở để lần thử lại bắt đầu sạch.
+            try { installer.abandonSession(sessionId) } catch (_: Throwable) {}
+            throw t
+        }
+    }
+
+    private fun writeAndCommit(context: Context, installer: PackageInstaller, sessionId: Int, apkUrl: String) {
         installer.openSession(sessionId).use { session ->
             val c = URL(apkUrl).openConnection() as HttpURLConnection
             try {

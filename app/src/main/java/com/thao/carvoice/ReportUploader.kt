@@ -42,10 +42,10 @@ object ReportUploader {
         val main = Handler(Looper.getMainLooper())
         Thread {
             val status = try {
-                upload(trigger, report)
+                Net.withRetry { upload(trigger, report) }
             } catch (t: Throwable) {
                 Log.e(TAG, "Gửi báo cáo lỗi", t)
-                "Gửi báo cáo lỗi: ${t.javaClass.simpleName}: ${t.message}"
+                "Gửi báo cáo lỗi: " + Net.describe(t)
             }
             Log.i(TAG, status)
             main.post { onDone(status) }
