@@ -3,12 +3,16 @@ package com.thao.carvoice
 import java.util.Locale
 
 /**
- * Hiểu câu nói tiếng Việt thành lệnh. Hiện chỉ có YouTube: bỏ các từ lệnh ở đầu/cuối câu,
- * phần còn lại là từ khoá tìm kiếm.
+ * Hiểu câu nói tiếng Việt thành lệnh cho YouTube: bỏ các từ lệnh ở đầu/cuối câu, phần còn lại là
+ * từ khoá. "tìm …" → danh sách kết quả; "phát / mở / nghe / bật / xem …" → phát luôn kết quả đầu.
  */
 object VoiceCommand {
     sealed class Action {
         data class YouTubeSearch(val query: String) : Action()
+        /** Phát luôn kết quả đầu tiên (không cần bấm vào danh sách). */
+        data class YouTubePlay(val query: String) : Action()
+        /** Bấm video thứ n (1 = đầu tiên) trong danh sách đang hiện (cần Trợ năng). */
+        data class OpenResult(val n: Int) : Action()
         /** Chỉ nói "YouTube" / "mở YouTube": mở app YouTube. */
         object OpenYouTube : Action()
         /** Không nghe được chữ nào có nghĩa. */
@@ -45,13 +49,44 @@ object VoiceCommand {
 
     private val VI = Locale("vi", "VN")
 
-    // Dài trước ngắn sau để "tìm kiếm" được bỏ trước "tìm".
-    private val PREFIXES = listOf(
+    // Từ lệnh đầu câu, chia 3 nhóm. Dài trước ngắn sau để "tìm kiếm" được bỏ trước "tìm".
+    private val SEARCH_PREFIXES = listOf(
         "mở youtube và tìm kiếm", "mở youtube và tìm", "mở youtube tìm kiếm", "mở youtube tìm",
-        "tìm kiếm trên youtube", "tìm trên youtube", "youtube tìm kiếm", "youtube tìm",
+        "tìm kiếm trên youtube", "tìm trên youtube", "youtube tìm kiếm", "youtube tìm", "tìm kiếm", "tìm",
+    )
+    private val PLAY_PREFIXES = listOf(
         "cho tôi xem", "cho tôi nghe", "cho mình xem", "cho mình nghe", "cho xem", "cho nghe",
-        "tìm kiếm", "tìm", "mở youtube", "mở", "youtube", "xem", "nghe", "phát", "bật",
-    ).sortedByDescending { it.length }
+        "phát bài hát", "mở bài hát", "nghe bài hát", "bật bài hát", "phát bài", "mở bài", "nghe bài", "bật bài",
+        "phát video", "mở video", "xem video", "phát", "mở", "nghe", "bật", "xem",
+    )
+    private val NEUTRAL_PREFIXES = listOf("mở youtube", "youtube")
+    private val PREFIXES: List<Pair<String, Int>> =
+        (SEARCH_PREFIXES.map { it to SEARCH } + PLAY_PREFIXES.map { it to PLAY } + NEUTRAL_PREFIXES.map { it to NEUTRAL })
+            .sortedByDescending { it.first.length }
+    private const val SEARCH = 1
+    private const val PLAY = 2
+    private const val NEUTRAL = 0
+
+    // "mở bài đầu tiên", "bài thứ hai", "video số 3", "số một"…
+    private val ORDINALS = mapOf(
+        "đầu tiên" to 1, "thứ nhất" to 1, "số 1" to 1, "số một" to 1, "1" to 1, "một" to 1,
+        "thứ hai" to 2, "thứ 2" to 2, "số 2" to 2, "số hai" to 2, "2" to 2, "hai" to 2,
+        "thứ ba" to 3, "thứ 3" to 3, "số 3" to 3, "số ba" to 3, "3" to 3, "ba" to 3,
+        "thứ tư" to 4, "thứ 4" to 4, "số 4" to 4, "số bốn" to 4, "4" to 4, "bốn" to 4,
+        "thứ năm" to 5, "thứ 5" to 5, "số 5" to 5, "số năm" to 5, "5" to 5, "năm" to 5,
+    )
+    private val ORDINAL_RE = Regex(
+        """^(?:(?:mở|phát|bấm|chọn|xem|nghe|bật)\s+)?(?:(bài|video|cái|kết quả|clip)\s+)?(?:số\s+)?(.+)$""")
+
+    private fun ordinal(t: String): Int? {
+        val m = ORDINAL_RE.matchEntire(t) ?: return null
+        val noun = m.groupValues[1]
+        val rest = m.groupValues[2].trim()
+        val direct = ORDINALS[rest] ?: ORDINALS["số $rest"]
+        // Chỉ con số trơn ("hai", "3") phải có danh từ đi kèm ("bài hai"), tránh nhầm câu tìm kiếm "một".
+        val bare = rest.length <= 4 && !rest.startsWith("thứ") && rest != "đầu tiên"
+        return if (direct != null && (noun.isNotEmpty() || !bare || t.contains("số"))) direct else null
+    }
 
     private val SUFFIXES = listOf("trên youtube", "trong youtube", "ở youtube", "youtube")
         .sortedByDescending { it.length }
@@ -61,7 +96,7 @@ object VoiceCommand {
      * như ngay; câu tìm kiếm chờ lâu hơn vì người nói có thể ngừng giữa câu.
      */
     fun settleDelayMs(partial: String): Long = when (parse(partial)) {
-        is Action.YouTubeSearch -> 1500L
+        is Action.YouTubeSearch, is Action.YouTubePlay -> 1500L
         Action.Empty -> 1500L
         else -> 600L
     }
@@ -80,21 +115,30 @@ object VoiceCommand {
             }
         }
         MEDIA[t]?.let { return it }
+        ordinal(t)?.let { return Action.OpenResult(it) }
         val mentionsYouTube = t.contains("youtube")
+        var sawSearch = false
+        var sawPlay = false
         var changed = true
         while (changed && t.isNotEmpty()) {
             changed = false
-            for (p in PREFIXES) {
-                if (t == p || t.startsWith("$p ")) { t = t.removePrefix(p).trim(); changed = true; break }
+            for ((p, kind) in PREFIXES) {
+                if (t == p || t.startsWith("$p ")) {
+                    t = t.removePrefix(p).trim(); changed = true
+                    if (kind == SEARCH) sawSearch = true
+                    if (kind == PLAY) sawPlay = true
+                    break
+                }
             }
             for (s in SUFFIXES) {
                 if (t == s || t.endsWith(" $s")) { t = t.removeSuffix(s).trim(); changed = true; break }
             }
         }
         return when {
-            t.isNotEmpty() -> Action.YouTubeSearch(t)
-            mentionsYouTube -> Action.OpenYouTube
-            else -> Action.Empty
+            t.isEmpty() && mentionsYouTube -> Action.OpenYouTube
+            t.isEmpty() -> Action.Empty
+            sawPlay && !sawSearch -> Action.YouTubePlay(t)
+            else -> Action.YouTubeSearch(t)
         }
     }
 }

@@ -7,6 +7,8 @@ import org.junit.Test
 /** Bảng câu nói → lệnh. Thêm câu mới vào đây khi gặp câu app hiểu sai trên xe. */
 class VoiceCommandTest {
     private fun s(q: String) = Action.YouTubeSearch(q)
+    private fun p(q: String) = Action.YouTubePlay(q)
+    private fun n(i: Int) = Action.OpenResult(i)
 
     private val cases: List<Pair<String, Action>> = listOf(
         // Chỉ có từ khoá
@@ -19,10 +21,10 @@ class VoiceCommandTest {
         "mở youtube và tìm nhạc thiếu nhi" to s("nhạc thiếu nhi"),
         "tìm trên YouTube nhạc bolero" to s("nhạc bolero"),
         "YouTube Sơn Tùng" to s("sơn tùng"),
-        "cho tôi xem bóng đá" to s("bóng đá"),
-        "cho tôi nghe nhạc Trịnh" to s("nhạc trịnh"),
-        "phát nhạc thiếu nhi" to s("nhạc thiếu nhi"),
-        "mở bài hát em của ngày hôm qua" to s("bài hát em của ngày hôm qua"),
+        "cho tôi xem bóng đá" to p("bóng đá"),
+        "cho tôi nghe nhạc Trịnh" to p("nhạc trịnh"),
+        "phát nhạc thiếu nhi" to p("nhạc thiếu nhi"),
+        "mở bài hát em của ngày hôm qua" to p("em của ngày hôm qua"),
         // Từ lệnh ở cuối
         "nhạc bolero trên YouTube" to s("nhạc bolero"),
         "tìm hài trên youtube" to s("hài"),
@@ -64,12 +66,41 @@ class VoiceCommandTest {
         "tắt quảng cáo giùm" to Action.SkipAd,
         "skip ad" to Action.SkipAd,
         // Có từ lệnh nhưng là câu dài → vẫn là tìm kiếm
-        "phát nhạc thiếu nhi" to s("nhạc thiếu nhi"),
+        "phát nhạc thiếu nhi" to p("nhạc thiếu nhi"),
         "qua bài hát mới của sơn tùng" to s("qua bài hát mới của sơn tùng"),
         "dừng lại em ơi" to s("dừng lại em ơi"),
         // Từ đệm cuối câu không lọt vào từ khoá
         "tìm nhạc bolero đi" to s("nhạc bolero"),
-        "mở nhạc trịnh cho tôi" to s("nhạc trịnh"),
+        "mở nhạc trịnh cho tôi" to p("nhạc trịnh"),
+        // Phát luôn (không qua danh sách)
+        "phát bài hát memory" to p("memory"),
+        "mở bài Em của ngày hôm qua" to p("em của ngày hôm qua"),
+        "nghe nhạc Trịnh" to p("nhạc trịnh"),
+        "bật nhạc bolero" to p("nhạc bolero"),
+        "xem video hài" to p("hài"),
+        "mở YouTube phát nhạc thiếu nhi" to p("nhạc thiếu nhi"),
+        "phát nhạc bolero trên YouTube" to p("nhạc bolero"),
+        // "tìm" thắng "phát": luôn ra danh sách
+        "tìm và phát nhạc bolero" to s("và phát nhạc bolero"),
+        "mở YouTube tìm nhạc bolero" to s("nhạc bolero"),
+        "YouTube nhạc bolero" to s("nhạc bolero"),
+        // Mở video trong danh sách
+        "mở bài đầu tiên" to n(1),
+        "bài đầu tiên" to n(1),
+        "đầu tiên" to n(1),
+        "mở video thứ hai" to n(2),
+        "bài thứ hai" to n(2),
+        "thứ ba" to n(3),
+        "số 3" to n(3),
+        "mở số 2" to n(2),
+        "chọn kết quả thứ tư" to n(4),
+        "bài số năm" to n(5),
+        "bài hai" to n(2),
+        "mở bài đầu tiên đi" to n(1),
+        // Con số trơn không có danh từ: là từ khoá, không phải vị trí
+        "hai" to s("hai"),
+        "mở 3" to p("3"),
+        "một" to s("một"),
         // Câu thật trên xe 2026-12-19
         "Mở YouTube" to Action.OpenYouTube,
         "Tìm bài hát memory" to s("bài hát memory"),

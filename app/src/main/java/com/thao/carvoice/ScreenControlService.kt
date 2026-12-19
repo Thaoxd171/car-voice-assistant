@@ -52,6 +52,41 @@ class ScreenControlService : AccessibilityService() {
         attempt()
     }
 
+    /** Bấm video thứ n trong danh sách YouTube đang hiện; danh sách chưa tải xong thì chờ tới hết timeout. */
+    fun openResult(n: Int, timeoutMs: Long = 8_000) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        fun attempt() {
+            val items = videoItems()
+            if (items.size >= n) {
+                val target = items[n - 1]
+                val how = click(target)
+                EventLog.add(this, "Mở video số $n: đã bấm ($how) \"${target.contentDescription?.take(60)}\"")
+                return
+            }
+            if (System.currentTimeMillis() < deadline) {
+                main.postDelayed({ attempt() }, 500)
+            } else {
+                EventLog.add(this, "Mở video số $n: chỉ thấy ${items.size} video. Màn hình có: " + visibleLabels().take(40))
+            }
+        }
+        attempt()
+    }
+
+    /** Các ô video trong cửa sổ YouTube, theo thứ tự từ trên xuống, trái sang phải. */
+    private fun videoItems(): List<AccessibilityNodeInfo> {
+        val found = mutableListOf<Pair<Rect, AccessibilityNodeInfo>>()
+        for (root in roots()) {
+            if (root.packageName?.toString() != YouTube.PACKAGE) continue
+            walk(root) { n ->
+                if (n.isVisibleToUser && YouTubeResults.isVideoItem(n.contentDescription)) {
+                    val r = Rect().also { n.getBoundsInScreen(it) }
+                    if (r.height() > 80 && found.none { it.first == r }) found.add(r to n)
+                }
+            }
+        }
+        return found.sortedWith(compareBy({ it.first.top }, { it.first.left })).map { it.second }
+    }
+
     private fun roots(): List<AccessibilityNodeInfo> {
         val list = windows.orEmpty().mapNotNull { it.root }
         return list.ifEmpty { listOfNotNull(rootInActiveWindow) }

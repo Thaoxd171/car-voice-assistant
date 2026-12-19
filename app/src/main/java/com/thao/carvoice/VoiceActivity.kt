@@ -51,7 +51,7 @@ class VoiceActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(Ui.screen(this, center = true) {
             title = text("Mời bạn nói", 40f, Ui.ACCENT, bold = true)
-            text("Ví dụ: \"nhạc bolero\" · \"qua bài\" · \"bài trước\" · \"dừng\" · \"phát tiếp\" · \"bỏ qua quảng cáo\"", 22f, Ui.MUTED, topDp = 8)
+            text("Ví dụ: \"phát nhạc bolero\" · \"tìm hài\" · \"mở bài đầu tiên\" · \"next\" · \"dừng\" · \"bỏ qua quảng cáo\"", 22f, Ui.MUTED, topDp = 8)
             heard = text("", 36f, topDp = 24)
             status = text("", 22f, Ui.MUTED, topDp = 16)
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
@@ -210,6 +210,14 @@ class VoiceActivity : Activity() {
                 VoiceCommand.Action.MediaPause -> media(KeyEvent.KEYCODE_MEDIA_PAUSE, "Tạm dừng")
                 VoiceCommand.Action.MediaPlay -> media(KeyEvent.KEYCODE_MEDIA_PLAY, "Phát tiếp")
                 VoiceCommand.Action.SkipAd -> skipAd()
+                is VoiceCommand.Action.YouTubePlay -> {
+                    status.text = "Đang phát trên YouTube: ${action.query}"
+                    val how = YouTube.play(this, action.query)
+                    // YouTube không nhận lệnh phát: đã tìm kiếm, bấm kết quả đầu bằng Trợ năng (nếu bật).
+                    if (how == "search") ScreenControlService.instance?.let { sv -> main.postDelayed({ sv.openResult(1) }, 1500) }
+                    "YouTube phát \"${action.query}\" ($how)"
+                }
+                is VoiceCommand.Action.OpenResult -> openResult(action.n)
             }
         } catch (t: Throwable) {
             "mở YouTube lỗi: $t"
@@ -232,6 +240,14 @@ class VoiceActivity : Activity() {
         val app = applicationContext
         main.postDelayed({ MediaControl.press(app, keyCode) }, 600)
         return "phím media: $label"
+    }
+
+    private fun openResult(n: Int): String {
+        val service = ScreenControlService.instance
+            ?: return skipAd().replace("bỏ qua quảng cáo", "mở video số $n") // cùng thông báo cần bật Trợ năng
+        status.text = "Mở video số $n"
+        main.postDelayed({ service.openResult(n) }, 700)
+        return "mở video số $n: đang tìm"
     }
 
     /** Đóng màn hình nghe để lộ YouTube, rồi dịch vụ Trợ năng tìm và bấm nút Bỏ qua. */
