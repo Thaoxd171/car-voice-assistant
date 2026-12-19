@@ -60,3 +60,13 @@ GitHub Actions (`.github/workflows/release.yml`) tự build APK debug, tạo Rel
 - `app/src/main/java/com/thao/carvoice/VoiceActivity.kt` – nhận intent từ nút vô lăng.
 - `app/src/main/java/com/thao/carvoice/Ui.kt` – giao diện chung (nền tối, chữ to).
 - `app/debug.keystore.p12` – keystore debug cố định (mật khẩu `android`) để các bản cài đè được lên nhau. Chỉ dùng cho bản debug.
+
+## Báo cáo đầu xe lên GitHub
+
+Mỗi lần mở app hoặc bấm nút mic vô lăng, app gửi một file JSON (model, Android, màn hình, app đã cài,
+app nào nhận nút mic / tìm kiếm / giọng nói, YouTube, micro...) vào nhánh
+[`reports`](https://github.com/Thaoxd171/car-voice-assistant/tree/reports/reports).
+Không gửi số serial, Android ID, tài khoản, Wi-Fi hay vị trí.
+
+Quyền ghi dùng secret `REPORT_TOKEN` của repo (fine-grained token chỉ cho repo này, quyền Contents: Read and write),
+được gắn vào APK lúc build. Muốn chặn gửi: xoá/thu hồi token trên GitHub.
