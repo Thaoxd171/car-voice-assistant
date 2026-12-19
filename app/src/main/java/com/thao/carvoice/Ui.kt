@@ -3,6 +3,7 @@ package com.thao.carvoice
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -34,7 +35,8 @@ object Ui {
     fun LinearLayout.text(value: String, sizeSp: Float, color: Int = TEXT, bold: Boolean = false, topDp: Int = 0): TextView {
         val tv = TextView(context).apply {
             text = value
-            textSize = sizeSp
+            // Đơn vị dp: không nhân theo cỡ chữ hệ thống (đầu xe đặt 1.8x làm chữ tràn màn hình)
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, sizeSp)
             setTextColor(color)
             if (bold) setTypeface(typeface, Typeface.BOLD)
             setLineSpacing(0f, 1.2f)

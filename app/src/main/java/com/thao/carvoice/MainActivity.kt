@@ -42,7 +42,7 @@ class MainActivity : Activity() {
     private fun LinearLayout.bigButton(label: String, onClick: () -> Unit): Button =
         Button(context).apply {
             text = label
-            textSize = 24f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 24f)
             setOnClickListener { onClick() }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT

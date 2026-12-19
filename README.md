@@ -8,7 +8,7 @@ Mục tiêu cuối: bấm nút mic trên vô lăng → app nghe tiếng Việt �
 
 **Bước 1 (bản hiện tại):** chỉ kiểm tra nút mic trên vô lăng có mở được app này hay không.
 Khi được mở từ nút vô lăng, app hiện chữ to **"Đã nhận nút vô lăng"**, tên action nhận được
-(`VOICE_COMMAND`, `ASSIST` hoặc `SEARCH_LONG_PRESS`) và giờ hiện tại. Chưa có nhận giọng nói.
+(`VOICE_COMMAND`, `ASSIST`, `SEARCH_LONG_PRESS`, `VOICE_ASSIST` hoặc `VOICE_SEARCH_HANDS_FREE`) và giờ hiện tại. Chưa có nhận giọng nói.
 
 ## Cài trên xe (không cần USB)
 
