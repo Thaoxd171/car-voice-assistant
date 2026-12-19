@@ -70,7 +70,23 @@ class VoiceCommandTest {
         // Từ đệm cuối câu không lọt vào từ khoá
         "tìm nhạc bolero đi" to s("nhạc bolero"),
         "mở nhạc trịnh cho tôi" to s("nhạc trịnh"),
+        // Câu thật trên xe 2026-12-19
+        "Mở YouTube" to Action.OpenYouTube,
+        "Tìm bài hát memory" to s("bài hát memory"),
+        "Tìm bài hát set Of You" to s("bài hát set of you"),
     )
+
+    /** Lệnh trọn vẹn làm nhanh; câu tìm kiếm (có thể chưa nói hết) chờ lâu hơn. */
+    @Test
+    fun settleDelayTable() {
+        val cases = listOf(
+            "Mở YouTube" to 600L, "qua bài" to 600L, "next" to 600L, "dừng" to 600L,
+            "bỏ qua quảng cáo" to 600L, "phát tiếp" to 600L,
+            "Tìm bài hát" to 1500L, "tìm bài hát memory" to 1500L, "nhạc" to 1500L,
+            "tìm" to 1500L, "" to 1500L,
+        )
+        for ((t, ms) in cases) assertEquals("\"$t\"", ms, VoiceCommand.settleDelayMs(t))
+    }
 
     @Test
     fun commandTable() {

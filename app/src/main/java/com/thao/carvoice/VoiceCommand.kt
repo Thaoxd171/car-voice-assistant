@@ -56,6 +56,16 @@ object VoiceCommand {
     private val SUFFIXES = listOf("trên youtube", "trong youtube", "ở youtube", "youtube")
         .sortedByDescending { it.length }
 
+    /**
+     * Chữ tạm đứng yên bao lâu thì coi như đã nói xong. Lệnh trọn vẹn (mở YouTube, qua bài…) làm gần
+     * như ngay; câu tìm kiếm chờ lâu hơn vì người nói có thể ngừng giữa câu.
+     */
+    fun settleDelayMs(partial: String): Long = when (parse(partial)) {
+        is Action.YouTubeSearch -> 1500L
+        Action.Empty -> 1500L
+        else -> 600L
+    }
+
     fun normalize(raw: String): String =
         raw.lowercase(VI).replace(Regex("""[.,!?;:"“”]"""), " ").replace(Regex("""\s+"""), " ").trim()
 

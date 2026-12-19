@@ -40,6 +40,12 @@ class VoiceActivity : Activity() {
     private var listening = false
     private var session = 0
     private var trigger = "?"
+    private var listenStart = 0L
+    private var lastPartial = ""
+    private val decide = Runnable { decideFromPartial() }
+    private val noSpeech = Runnable {
+        if (listening && lastPartial.isBlank()) fail("Không nghe rõ. Bấm \"Nói lại\" hoặc nút mic.", "không nghe thấy chữ nào sau ${NO_SPEECH_MS / 1000} giây")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,6 +134,9 @@ class VoiceActivity : Activity() {
     private fun listen(s: Int) {
         if (s != session || isFinishing) return
         listening = true
+        listenStart = System.currentTimeMillis()
+        lastPartial = ""
+        main.postDelayed(noSpeech, NO_SPEECH_MS)
         requestAudioFocus()
         val rec = SpeechRecognizer.createSpeechRecognizer(this)
         recognizer = rec
@@ -136,11 +145,22 @@ class VoiceActivity : Activity() {
             override fun onBeginningOfSpeech() { status.text = "Đang nghe…" }
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() { status.text = "Đang hiểu…" }
+            override fun onEndOfSpeech() {
+                status.text = "Đang hiểu…"
+                // Đầu xe này chờ kết quả cuối rất lâu (10-20 giây): đã có chữ thì làm luôn.
+                if (s == session && lastPartial.isNotBlank()) { main.removeCallbacks(decide); main.post(decide) }
+            }
             override fun onEvent(eventType: Int, params: Bundle?) {}
             override fun onPartialResults(partial: Bundle?) {
-                partial?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                    ?.takeIf { it.isNotBlank() }?.let { heard.text = it }
+                if (s != session) return
+                val text = partial?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    ?.takeIf { it.isNotBlank() } ?: return
+                heard.text = text
+                if (text == lastPartial) return
+                lastPartial = text
+                // Chữ đứng yên một lúc thì coi như nói xong: lệnh ngắn chờ ít, tìm kiếm chờ lâu hơn.
+                main.removeCallbacks(decide)
+                main.postDelayed(decide, VoiceCommand.settleDelayMs(text))
             }
             override fun onResults(results: Bundle?) {
                 if (s != session) return
@@ -166,7 +186,13 @@ class VoiceActivity : Activity() {
         }
     }
 
-    private fun done(all: List<String>) {
+    private fun decideFromPartial() {
+        if (!listening || lastPartial.isBlank()) return
+        done(listOf(lastPartial), "kết quả tạm")
+    }
+
+    private fun done(all: List<String>, source: String = "kết quả cuối") {
+        val seconds = (System.currentTimeMillis() - listenStart) / 100 / 10.0
         stopListening()
         val best = all.firstOrNull().orEmpty()
         heard.text = best
@@ -188,7 +214,7 @@ class VoiceActivity : Activity() {
         } catch (t: Throwable) {
             "mở YouTube lỗi: $t"
         }
-        EventLog.add(this, "Nghe được: ${all.take(3)} → ${result ?: "không có lệnh"}")
+        EventLog.add(this, "Nghe được ($source, ${seconds}s): ${all.take(3)} → ${result ?: "không có lệnh"}")
         if (result == null) {
             fail("Không nghe rõ. Bấm \"Nói lại\" hoặc nút mic.")
             return
@@ -244,6 +270,8 @@ class VoiceActivity : Activity() {
 
     private fun stopListening() {
         listening = false
+        main.removeCallbacks(decide)
+        main.removeCallbacks(noSpeech)
         recognizer?.let { try { it.cancel(); it.destroy() } catch (_: Throwable) {} }
         recognizer = null
         abandonAudioFocus()
@@ -276,5 +304,6 @@ class VoiceActivity : Activity() {
     companion object {
         private const val TAG = "CarVoice"
         private const val REQ_MIC = 1
+        private const val NO_SPEECH_MS = 10_000L
     }
 }
