@@ -28,12 +28,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Nút mic trên vô lăng: đầu xe gửi một trong các intent này -->
+        <!-- Nút mic trên vô lăng: đầu xe gửi một trong các intent này.
+             Task riêng (taskAffinity + singleTask): nếu chung task với MainActivity, Android có lúc chỉ
+             đưa task cũ ra trước mà không mở VoiceActivity (thấy trên đầu xe Gotech, v0.3.1). -->
         <activity
             android:name=".VoiceActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.thao.carvoice.voice"
             android:label="@string/voice_label">
             <intent-filter>
                 <action android:name="android.intent.action.VOICE_COMMAND" />

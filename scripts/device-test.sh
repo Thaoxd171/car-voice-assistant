@@ -37,6 +37,28 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell am start -W -a android.speech.action.WEB_SEARCH -f 0x10000000; sleep 4; shot 6_speech_web_search
 expect_voice "speech WEB_SEARCH"
 
+# Các cách đầu xe có thể đã mở app trước đó (task của MainActivity có sẵn ở nền).
+for mode in "launcher:0x10200000" "installer:0x10000000" "recents:0x10100000"; do
+  name=${mode%%:*}; flags=${mode#*:}
+  echo "== 7.$name Mở app kiểu $name ($flags), về Home, rồi VOICE_ASSIST"
+  adb shell am force-stop $PKG; sleep 1
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/.MainActivity -f $flags; sleep 3
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10000000; sleep 3; shot 7_${name}_home
+  expect_voice "VOICE_ASSIST sau khi mở app kiểu $name (app ở nền)"
+  echo "== 8.$name App đang mở kiểu $name rồi VOICE_ASSIST"
+  adb shell am force-stop $PKG; sleep 1
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/.MainActivity -f $flags; sleep 3
+  adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10000000; sleep 3; shot 8_${name}_open
+  expect_voice "VOICE_ASSIST khi app đang mở kiểu $name"
+  echo "== 9.$name Bấm nút mic lần 2 (VoiceActivity đã có sẵn)"
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10000000; sleep 3
+  expect_voice "VOICE_ASSIST lần 2 kiểu $name"
+done
+echo "== Event log trong app"
+adb shell run-as $PKG cat shared_prefs/event_log.xml 2>/dev/null | head -c 3000; echo
+
 echo "== Resolve VOICE_ASSIST"
 adb shell cmd package resolve-activity -a android.intent.action.VOICE_ASSIST | head -5
 
