@@ -18,6 +18,8 @@ object VoiceCommand {
         object MediaPrevious : Action()
         object MediaPause : Action()
         object MediaPlay : Action()
+        /** Bấm nút "Bỏ qua quảng cáo" trên màn hình (cần Trợ năng). */
+        object SkipAd : Action()
     }
 
     // Lệnh điều khiển: phải khớp CẢ câu (sau khi bỏ từ đệm cuối câu), để "phát nhạc thiếu nhi" vẫn là tìm kiếm.
@@ -30,6 +32,9 @@ object VoiceCommand {
             .forEach { put(it, Action.MediaPrevious) }
         listOf("dừng", "dừng lại", "tạm dừng", "dừng nhạc", "dừng video", "tắt nhạc", "ngừng", "pause")
             .forEach { put(it, Action.MediaPause) }
+        listOf("bỏ qua quảng cáo", "bỏ qua", "bỏ quảng cáo", "qua quảng cáo", "tắt quảng cáo",
+            "bỏ qua cái quảng cáo", "skip", "skip ad", "skip ads")
+            .forEach { put(it, Action.SkipAd) }
         listOf("phát", "phát tiếp", "tiếp tục", "chơi tiếp", "phát lại", "play")
             .forEach { put(it, Action.MediaPlay) }
     }

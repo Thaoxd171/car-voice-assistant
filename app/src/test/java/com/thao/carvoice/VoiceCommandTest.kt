@@ -57,6 +57,12 @@ class VoiceCommandTest {
         "phát tiếp" to Action.MediaPlay,
         "tiếp tục" to Action.MediaPlay,
         "phát" to Action.MediaPlay,
+        // Bỏ qua quảng cáo
+        "bỏ qua quảng cáo" to Action.SkipAd,
+        "Bỏ qua quảng cáo đi" to Action.SkipAd,
+        "bỏ qua" to Action.SkipAd,
+        "tắt quảng cáo giùm" to Action.SkipAd,
+        "skip ad" to Action.SkipAd,
         // Có từ lệnh nhưng là câu dài → vẫn là tìm kiếm
         "phát nhạc thiếu nhi" to s("nhạc thiếu nhi"),
         "qua bài hát mới của sơn tùng" to s("qua bài hát mới của sơn tùng"),

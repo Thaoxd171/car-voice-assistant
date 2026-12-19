@@ -9,4 +9,5 @@
 Nếu nút mic mở Google: bấm nút mic, chọn \"Trợ lý giọng nói xe\" rồi \"Luôn chọn\".
 Để nút mic quay về Google: Cài đặt → Ứng dụng → Trợ lý giọng nói xe → Mở theo mặc định → Xoá mặc định.</string>
     <string name="open_settings">Mở Cài đặt ứng dụng mặc định</string>
+    <string name="accessibility_description">Cho phép Trợ lý giọng nói xe bấm nút trên màn hình theo lệnh giọng nói, ví dụ nói \"bỏ qua quảng cáo\" để bấm nút Bỏ qua trên YouTube. App chỉ đọc màn hình khi bạn ra lệnh.</string>
 </resources>

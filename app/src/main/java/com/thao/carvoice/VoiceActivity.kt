@@ -45,7 +45,7 @@ class VoiceActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(Ui.screen(this, center = true) {
             title = text("Mời bạn nói", 40f, Ui.ACCENT, bold = true)
-            text("Ví dụ: \"nhạc bolero\" · \"qua bài\" · \"bài trước\" · \"dừng\" · \"phát tiếp\"", 22f, Ui.MUTED, topDp = 8)
+            text("Ví dụ: \"nhạc bolero\" · \"qua bài\" · \"bài trước\" · \"dừng\" · \"phát tiếp\" · \"bỏ qua quảng cáo\"", 22f, Ui.MUTED, topDp = 8)
             heard = text("", 36f, topDp = 24)
             status = text("", 22f, Ui.MUTED, topDp = 16)
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
@@ -183,6 +183,7 @@ class VoiceActivity : Activity() {
                 VoiceCommand.Action.MediaPrevious -> media(KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Về bài trước")
                 VoiceCommand.Action.MediaPause -> media(KeyEvent.KEYCODE_MEDIA_PAUSE, "Tạm dừng")
                 VoiceCommand.Action.MediaPlay -> media(KeyEvent.KEYCODE_MEDIA_PLAY, "Phát tiếp")
+                VoiceCommand.Action.SkipAd -> skipAd()
             }
         } catch (t: Throwable) {
             "mở YouTube lỗi: $t"
@@ -205,6 +206,22 @@ class VoiceActivity : Activity() {
         val app = applicationContext
         main.postDelayed({ MediaControl.press(app, keyCode) }, 600)
         return "phím media: $label"
+    }
+
+    /** Đóng màn hình nghe để lộ YouTube, rồi dịch vụ Trợ năng tìm và bấm nút Bỏ qua. */
+    private fun skipAd(): String {
+        val service = ScreenControlService.instance
+        if (service == null) {
+            status.text = "Cần bật Trợ năng cho app: Cài đặt → Trợ năng → Trợ lý giọng nói xe → Bật."
+            try {
+                startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {}
+            return "bỏ qua quảng cáo lỗi: chưa bật Trợ năng"
+        }
+        status.text = "Bỏ qua quảng cáo"
+        main.postDelayed({ service.skipAd() }, 700)
+        return "bỏ qua quảng cáo: đang tìm nút"
     }
 
     private fun fail(message: String, log: String? = null) {
