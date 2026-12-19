@@ -51,6 +51,10 @@ for mode in "launcher:0x10200000" "installer:0x10000000" "recents:0x10100000"; d
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/.MainActivity -f $flags; sleep 3
   adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10000000; sleep 3; shot 8_${name}_open
   expect_voice "VOICE_ASSIST khi app đang mở kiểu $name"
+  echo "== 8b.$name Đúng tín hiệu thật của nút mic xe FYT (com.syu.ms, flags 0x10a00000)"
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10a00000; sleep 3; shot 8b_${name}_fyt
+  expect_voice "VOICE_ASSIST cờ thật của xe kiểu $name"
   echo "== 9.$name Bấm nút mic lần 2 (VoiceActivity đã có sẵn)"
   adb shell input keyevent KEYCODE_HOME; sleep 2
   adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10000000; sleep 3

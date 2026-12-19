@@ -19,3 +19,9 @@ git ls-tree --name-only origin/reports reports/ | tail -5      # mới nhất �
 git show origin/reports:reports/<file>.json
 ```
 Token ghi báo cáo: secret `REPORT_TOKEN` (fine-grained PAT, chỉ repo này, Contents: write), gắn vào APK lúc build.
+
+## Nút mic vô lăng (đã xác nhận trên xe, v0.3.2)
+Nút mic gửi `android.intent.action.VOICE_ASSIST` từ `com.syu.ms`, flags `0x10a00000`
+(NEW_TASK | RESET_TASK_IF_NEEDED | EXCLUDE_FROM_RECENTS). VoiceActivity phải ở task riêng
+(`taskAffinity` + `singleTask`), nếu không Android chỉ đưa task cũ của app ra trước.
+`scripts/device-test.sh` (workflow Device test) giả lập đúng tín hiệu này trên máy ảo Android 10.
