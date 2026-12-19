@@ -7,32 +7,47 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 import com.thao.carvoice.Ui.text
 
 class MainActivity : Activity() {
+
+    private lateinit var status: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val info = packageManager.getPackageInfo(packageName, 0)
-        val versionCode = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
+        @Suppress("DEPRECATION")
+        val versionCode = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
 
         setContentView(Ui.screen(this, center = false) {
             text(getString(R.string.app_name), 40f, Ui.ACCENT, bold = true)
             text("Phiên bản ${info.versionName} (build $versionCode)", 24f, Ui.MUTED, topDp = 8)
+            status = text("Đang gửi báo cáo đầu xe lên GitHub…", 20f, Ui.MUTED, topDp = 8)
             text(getString(R.string.howto_title), 30f, bold = true, topDp = 32)
             text(getString(R.string.howto_body), 24f, topDp = 12)
 
-            val button = Button(context).apply {
-                text = getString(R.string.open_settings)
-                textSize = 24f
-                setOnClickListener { openDefaultAppsSettings() }
-            }
-            addView(button, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = Ui.dp(context, 24) })
+            addView(bigButton(getString(R.string.open_settings)) { openDefaultAppsSettings() })
+            addView(bigButton("Gửi lại báo cáo đầu xe") { sendReport() })
         })
+        sendReport()
     }
+
+    private fun sendReport() {
+        status.text = "Đang gửi báo cáo đầu xe lên GitHub…"
+        ReportUploader.send(this, "MAIN", intent) { status.text = it }
+    }
+
+    private fun LinearLayout.bigButton(label: String, onClick: () -> Unit): Button =
+        Button(context).apply {
+            text = label
+            textSize = 24f
+            setOnClickListener { onClick() }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = Ui.dp(context, 24) }
+        }
 
     private fun openDefaultAppsSettings() {
         val candidates = listOf(

@@ -8,6 +8,12 @@ val tagName: String? = System.getenv("GITHUB_REF_NAME")?.takeIf { it.startsWith(
 val ciVersionName: String = tagName?.removePrefix("v") ?: "0.1.0-dev"
 val ciVersionCode: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
+// Token gửi báo cáo lên GitHub: lấy từ secret REPORT_TOKEN lúc build, che bằng XOR (khớp ReportUploader.KEY).
+val reportTokenKey = "carvoice-k"
+val reportTokenX: String = (System.getenv("REPORT_TOKEN") ?: "").trim()
+    .mapIndexed { i, c -> "%02x".format(c.code xor reportTokenKey[i % reportTokenKey.length].code) }
+    .joinToString("")
+
 android {
     namespace = "com.thao.carvoice"
     compileSdk = 34
@@ -18,6 +24,11 @@ android {
         targetSdk = 34
         versionCode = ciVersionCode
         versionName = ciVersionName
+        buildConfigField("String", "REPORT_TOKEN_X", "\"$reportTokenX\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {
