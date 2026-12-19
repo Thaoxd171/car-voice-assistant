@@ -13,7 +13,30 @@ object VoiceCommand {
         object OpenYouTube : Action()
         /** Không nghe được chữ nào có nghĩa. */
         object Empty : Action()
+        /** Điều khiển app đang phát (YouTube…) như nút media trên vô lăng. */
+        object MediaNext : Action()
+        object MediaPrevious : Action()
+        object MediaPause : Action()
+        object MediaPlay : Action()
     }
+
+    // Lệnh điều khiển: phải khớp CẢ câu (sau khi bỏ từ đệm cuối câu), để "phát nhạc thiếu nhi" vẫn là tìm kiếm.
+    private val MEDIA: Map<String, Action> = buildMap {
+        listOf("qua bài", "qua bài khác", "qua bài tiếp", "qua", "sang bài", "sang bài khác", "chuyển bài",
+            "bài tiếp", "bài tiếp theo", "bài kế", "bài kế tiếp", "bài khác", "tiếp theo", "next",
+            "qua video", "qua video khác", "video tiếp", "video tiếp theo", "video khác")
+            .forEach { put(it, Action.MediaNext) }
+        listOf("bài trước", "quay lại bài trước", "trở lại bài trước", "lùi bài", "video trước")
+            .forEach { put(it, Action.MediaPrevious) }
+        listOf("dừng", "dừng lại", "tạm dừng", "dừng nhạc", "dừng video", "tắt nhạc", "ngừng", "pause")
+            .forEach { put(it, Action.MediaPause) }
+        listOf("phát", "phát tiếp", "tiếp tục", "chơi tiếp", "phát lại", "play")
+            .forEach { put(it, Action.MediaPlay) }
+    }
+
+    // Từ đệm cuối câu, bỏ trước khi hiểu lệnh.
+    private val FILLERS = listOf("giúp tôi", "giùm tôi", "cho tôi", "giùm", "giúp", "đi", "nhé", "nha", "nhá")
+        .sortedByDescending { it.length }
 
     private val VI = Locale("vi", "VN")
 
@@ -34,6 +57,14 @@ object VoiceCommand {
     fun parse(raw: String): Action {
         var t = normalize(raw)
         if (t.isEmpty()) return Action.Empty
+        var stripped = true
+        while (stripped) {
+            stripped = false
+            for (f in FILLERS) {
+                if (t.endsWith(" $f")) { t = t.removeSuffix(f).trim(); stripped = true; break }
+            }
+        }
+        MEDIA[t]?.let { return it }
         val mentionsYouTube = t.contains("youtube")
         var changed = true
         while (changed && t.isNotEmpty()) {

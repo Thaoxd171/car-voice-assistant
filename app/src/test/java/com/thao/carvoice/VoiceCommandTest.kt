@@ -42,6 +42,28 @@ class VoiceCommandTest {
         "tìm" to Action.Empty,
         "Tìm." to Action.Empty,
         "mở" to Action.Empty,
+        // Điều khiển bài đang phát
+        "qua bài" to Action.MediaNext,
+        "Qua bài đi" to Action.MediaNext,
+        "qua bài khác nhé" to Action.MediaNext,
+        "bài tiếp theo" to Action.MediaNext,
+        "chuyển bài giúp tôi" to Action.MediaNext,
+        "next" to Action.MediaNext,
+        "bài trước" to Action.MediaPrevious,
+        "quay lại bài trước" to Action.MediaPrevious,
+        "dừng" to Action.MediaPause,
+        "tạm dừng" to Action.MediaPause,
+        "dừng nhạc đi" to Action.MediaPause,
+        "phát tiếp" to Action.MediaPlay,
+        "tiếp tục" to Action.MediaPlay,
+        "phát" to Action.MediaPlay,
+        // Có từ lệnh nhưng là câu dài → vẫn là tìm kiếm
+        "phát nhạc thiếu nhi" to s("nhạc thiếu nhi"),
+        "qua bài hát mới của sơn tùng" to s("qua bài hát mới của sơn tùng"),
+        "dừng lại em ơi" to s("dừng lại em ơi"),
+        // Từ đệm cuối câu không lọt vào từ khoá
+        "tìm nhạc bolero đi" to s("nhạc bolero"),
+        "mở nhạc trịnh cho tôi" to s("nhạc trịnh"),
     )
 
     @Test

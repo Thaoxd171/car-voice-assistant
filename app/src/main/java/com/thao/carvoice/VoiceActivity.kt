@@ -15,6 +15,7 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
+import android.view.KeyEvent
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -43,7 +44,8 @@ class VoiceActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(Ui.screen(this, center = true) {
-            title = text("Bạn muốn tìm gì trên YouTube?", 40f, Ui.ACCENT, bold = true)
+            title = text("Mời bạn nói", 40f, Ui.ACCENT, bold = true)
+            text("Ví dụ: \"nhạc bolero\" · \"qua bài\" · \"bài trước\" · \"dừng\" · \"phát tiếp\"", 22f, Ui.MUTED, topDp = 8)
             heard = text("", 36f, topDp = 24)
             status = text("", 22f, Ui.MUTED, topDp = 16)
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
@@ -82,7 +84,7 @@ class VoiceActivity : Activity() {
         stopListening()
         retry.isEnabled = false
         heard.text = ""
-        title.text = "Bạn muốn tìm gì trên YouTube?"
+        title.text = "Mời bạn nói"
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             status.text = "Cần quyền micro - bấm \"Cho phép\"."
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
@@ -119,7 +121,7 @@ class VoiceActivity : Activity() {
             @Deprecated("Deprecated in Java")
             override fun onError(id: String?) { main.post { if (s == session && !listening) listen(s) } }
         })
-        engine.speak("Bạn muốn tìm gì?", TextToSpeech.QUEUE_FLUSH, null, "ask$s")
+        engine.speak("Mời bạn nói", TextToSpeech.QUEUE_FLUSH, null, "ask$s")
         main.postDelayed({ if (s == session && !listening) listen(s) }, 4000)
     }
 
@@ -177,6 +179,10 @@ class VoiceActivity : Activity() {
                 }
                 VoiceCommand.Action.OpenYouTube -> { status.text = "Đang mở YouTube"; "mở YouTube (" + YouTube.open(this) + ")" }
                 VoiceCommand.Action.Empty -> null
+                VoiceCommand.Action.MediaNext -> media(KeyEvent.KEYCODE_MEDIA_NEXT, "Qua bài tiếp")
+                VoiceCommand.Action.MediaPrevious -> media(KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Về bài trước")
+                VoiceCommand.Action.MediaPause -> media(KeyEvent.KEYCODE_MEDIA_PAUSE, "Tạm dừng")
+                VoiceCommand.Action.MediaPlay -> media(KeyEvent.KEYCODE_MEDIA_PLAY, "Phát tiếp")
             }
         } catch (t: Throwable) {
             "mở YouTube lỗi: $t"
@@ -188,6 +194,17 @@ class VoiceActivity : Activity() {
         }
         sendLightReport("VOICE_RESULT")
         if (!result.contains("lỗi")) finish() else fail("Không mở được YouTube.")
+    }
+
+    /**
+     * Phím media cho app đang phát. Chờ một chút sau khi trả quyền âm thanh (lúc nghe đã tạm dừng
+     * YouTube) để YouTube nhận lại rồi mới bấm phím.
+     */
+    private fun media(keyCode: Int, label: String): String {
+        status.text = label
+        val app = applicationContext
+        main.postDelayed({ MediaControl.press(app, keyCode) }, 600)
+        return "phím media: $label"
     }
 
     private fun fail(message: String, log: String? = null) {
