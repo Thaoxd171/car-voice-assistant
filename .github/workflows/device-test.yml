@@ -18,6 +18,9 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK (không gắn token)
+        env:
+          # Version rất cao để app trên máy ảo không tự xin cập nhật và mở màn hình khác chen vào.
+          GITHUB_REF_NAME: v999.0.0
         run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
       - name: Enable KVM
         run: |

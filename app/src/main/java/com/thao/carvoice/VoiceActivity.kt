@@ -31,6 +31,8 @@ class VoiceActivity : Activity() {
         val action = intent?.action ?: "(không có action)"
         val time = SimpleDateFormat("HH:mm:ss  dd/MM/yyyy", Locale.getDefault()).format(Date())
         Log.i(TAG, "Nhận intent: action=$action extras=${intent?.extras?.keySet()} lúc $time")
+        EventLog.add(this, "VoiceActivity mở: action=$action flags=0x${Integer.toHexString(intent?.flags ?: 0)} " +
+            "từ=${referrer ?: "?"}")
 
         lateinit var status: TextView
         setContentView(Ui.screen(this, center = true) {

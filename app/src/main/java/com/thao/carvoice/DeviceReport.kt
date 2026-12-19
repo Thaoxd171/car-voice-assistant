@@ -31,6 +31,7 @@ object DeviceReport {
     /** Các action cần biết app nào đang nhận (nút mic, tìm kiếm, giọng nói, YouTube...). */
     private val ACTIONS_TO_RESOLVE = listOf(
         Intent.ACTION_VOICE_COMMAND,
+        "android.intent.action.VOICE_ASSIST",
         Intent.ACTION_ASSIST,
         Intent.ACTION_SEARCH_LONG_PRESS,
         Intent.ACTION_WEB_SEARCH,
@@ -38,7 +39,6 @@ object DeviceReport {
         RecognizerIntent.ACTION_RECOGNIZE_SPEECH,
         RecognizerIntent.ACTION_VOICE_SEARCH_HANDS_FREE,
         RecognizerIntent.ACTION_WEB_SEARCH,
-        "android.intent.action.VOICE_ASSIST",
         Intent.ACTION_MEDIA_BUTTON,
         "android.media.action.MEDIA_PLAY_FROM_SEARCH",
     )
@@ -50,6 +50,7 @@ object DeviceReport {
         r.put("trigger", trigger)
         r.put("triggerIntent", safe { intentJson(triggerIntent) })
         r.put("app", safe { appInfo(activity) })
+        r.put("eventLog", safe { JSONArray(EventLog.all(activity)) })
         r.put("build", safe { buildInfo() })
         r.put("screen", safe { screenInfo(activity) })
         r.put("locale", safe {
