@@ -33,9 +33,9 @@ object ReportUploader {
     }
 
     /** Thu thập + gửi trong luồng nền; onDone chạy trên luồng giao diện với dòng trạng thái. */
-    fun send(activity: Activity, trigger: String, intent: Intent?, onDone: (String) -> Unit) {
+    fun send(activity: Activity, trigger: String, intent: Intent?, light: Boolean = false, onDone: (String) -> Unit) {
         val report = try {
-            DeviceReport.collect(activity, trigger, intent)
+            if (light) DeviceReport.collectLight(activity, trigger, intent) else DeviceReport.collect(activity, trigger, intent)
         } catch (t: Throwable) {
             JSONObject().put("collectError", t.toString())
         }

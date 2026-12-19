@@ -35,6 +35,9 @@ class MainActivity : Activity() {
             addView(bigButton("Kiểm tra cập nhật") { checkUpdate(force = true) })
         })
         sendReport()
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 1)
+        }
     }
 
     override fun onResume() {

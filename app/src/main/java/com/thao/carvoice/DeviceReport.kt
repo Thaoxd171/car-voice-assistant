@@ -70,6 +70,16 @@ object DeviceReport {
         return r
     }
 
+    /** Báo cáo nhẹ sau mỗi lần dùng giọng nói: chỉ nhật ký và thông tin nhận giọng nói. */
+    fun collectLight(activity: Activity, trigger: String, triggerIntent: Intent?): JSONObject = JSONObject()
+        .put("reportTime", SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date()))
+        .put("trigger", trigger)
+        .put("light", true)
+        .put("triggerIntent", safe { intentJson(triggerIntent) })
+        .put("app", safe { appInfo(activity) })
+        .put("eventLog", safe { JSONArray(EventLog.all(activity)) })
+        .put("speech", safe { speechInfo(activity, activity.packageManager) })
+
     private fun safe(block: () -> Any?): Any =
         try { block() ?: JSONObject.NULL } catch (t: Throwable) { "ERROR: ${t.javaClass.simpleName}: ${t.message}" }
 

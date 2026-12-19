@@ -3,7 +3,10 @@
     <string name="app_name">Trợ lý giọng nói xe</string>
     <string name="voice_label">Trợ lý giọng nói xe</string>
     <string name="received_title">Đã nhận nút vô lăng</string>
-    <string name="howto_title">Đặt làm mặc định cho nút mic vô lăng</string>
-    <string name="howto_body">1. Bấm nút mic trên vô lăng.\n2. Nếu hiện hộp \"Mở bằng\", chọn \"Trợ lý giọng nói xe\" rồi chọn \"Luôn luôn\".\n3. Nếu nút vẫn mở Google: vào Cài đặt → Ứng dụng → Google → Mở theo mặc định → Xoá mặc định, rồi bấm lại nút mic.\n4. Hoặc: Cài đặt → Ứng dụng → Ứng dụng mặc định → Trợ lý kỹ thuật số / Nhập liệu bằng giọng nói → chọn app này (nếu đầu xe có mục đó).</string>
+    <string name="howto_title">Cách dùng</string>
+    <string name="howto_body">Bấm nút mic trên vô lăng → app hỏi \"Bạn muốn tìm gì?\" → nói, ví dụ \"nhạc bolero\" hoặc \"tìm hài Hoài Linh trên YouTube\" → app mở YouTube tìm đúng câu đó.
+
+Nếu nút mic mở Google: bấm nút mic, chọn \"Trợ lý giọng nói xe\" rồi \"Luôn chọn\".
+Để nút mic quay về Google: Cài đặt → Ứng dụng → Trợ lý giọng nói xe → Mở theo mặc định → Xoá mặc định.</string>
     <string name="open_settings">Mở Cài đặt ứng dụng mặc định</string>
 </resources>

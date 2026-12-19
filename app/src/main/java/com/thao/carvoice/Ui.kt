@@ -48,5 +48,14 @@ object Ui {
         return tv
     }
 
+    fun button(context: Context, label: String, onClick: () -> Unit): android.widget.Button =
+        android.widget.Button(context).apply {
+            text = label
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26f)
+            val pad = dp(context, 20)
+            setPadding(pad * 2, pad, pad * 2, pad)
+            setOnClickListener { onClick() }
+        }
+
     fun dp(context: Context, v: Int): Int = (v * context.resources.displayMetrics.density).toInt()
 }

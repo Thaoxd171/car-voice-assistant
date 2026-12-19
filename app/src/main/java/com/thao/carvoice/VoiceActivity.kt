@@ -1,50 +1,246 @@
 package com.thao.carvoice
 
+import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.util.Log
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import com.thao.carvoice.Ui.text
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 /**
- * Được mở khi bấm nút mic trên vô lăng (VOICE_COMMAND / ASSIST / SEARCH_LONG_PRESS).
- * Hiện action đã nhận và giờ, rồi gửi báo cáo đầu xe (kèm intent đã nhận) lên GitHub.
+ * Mở khi bấm nút mic vô lăng (VOICE_ASSIST từ com.syu.ms trên xe FYT).
+ * Hỏi "Bạn muốn tìm gì?" → nghe tiếng Việt → mở YouTube tìm câu vừa nói.
  */
 class VoiceActivity : Activity() {
 
+    private lateinit var title: TextView
+    private lateinit var heard: TextView
+    private lateinit var status: TextView
+    private lateinit var retry: Button
+
+    private val main = Handler(Looper.getMainLooper())
+    private var recognizer: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var listening = false
+    private var session = 0
+    private var trigger = "?"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        show(intent)
+        setContentView(Ui.screen(this, center = true) {
+            title = text("Bạn muốn tìm gì trên YouTube?", 40f, Ui.ACCENT, bold = true)
+            heard = text("", 36f, topDp = 24)
+            status = text("", 22f, Ui.MUTED, topDp = 16)
+            val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            retry = Ui.button(context, "Nói lại") { start("nút Nói lại") }
+            row.addView(retry)
+            row.addView(Ui.button(context, "Đóng") { finish() }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { leftMargin = Ui.dp(context, 24) })
+            addView(row, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = Ui.dp(context, 32) })
+        })
+        tts = TextToSpeech(this) { ok ->
+            ttsReady = ok == TextToSpeech.SUCCESS &&
+                (tts?.setLanguage(Locale("vi", "VN")) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
+        }
+        onTrigger(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        show(intent)
+        onTrigger(intent)
     }
 
-    private fun show(intent: Intent?) {
-        val action = intent?.action ?: "(không có action)"
-        val time = SimpleDateFormat("HH:mm:ss  dd/MM/yyyy", Locale.getDefault()).format(Date())
-        Log.i(TAG, "Nhận intent: action=$action extras=${intent?.extras?.keySet()} lúc $time")
-        EventLog.add(this, "VoiceActivity mở: action=$action flags=0x${Integer.toHexString(intent?.flags ?: 0)} " +
+    private fun onTrigger(intent: Intent?) {
+        trigger = intent?.action ?: "(không có action)"
+        EventLog.add(this, "VoiceActivity mở: action=$trigger flags=0x${Integer.toHexString(intent?.flags ?: 0)} " +
             "từ=${referrer ?: "?"}")
+        start("nút mic")
+    }
 
-        lateinit var status: TextView
-        setContentView(Ui.screen(this, center = true) {
-            text(getString(R.string.received_title), 44f, Ui.ACCENT, bold = true)
-            text(action, 28f, topDp = 24)
-            text(time, 28f, Ui.MUTED, topDp = 16)
-            status = text("Đang gửi báo cáo lên GitHub…", 20f, Ui.MUTED, topDp = 24)
+    /** Bắt đầu một lượt: xin quyền micro nếu cần → hỏi → nghe. */
+    private fun start(reason: String) {
+        session++
+        stopListening()
+        retry.isEnabled = false
+        heard.text = ""
+        title.text = "Bạn muốn tìm gì trên YouTube?"
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            status.text = "Cần quyền micro - bấm \"Cho phép\"."
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            fail("Máy không có bộ nhận giọng nói.")
+            return
+        }
+        Log.i(TAG, "Bắt đầu lượt nghe ($reason)")
+        promptThenListen(session)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, results)
+        if (requestCode != REQ_MIC) return
+        if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) start("vừa cấp quyền micro")
+        else fail("Chưa có quyền micro. Vào Cài đặt → Ứng dụng → Trợ lý giọng nói xe → Quyền → Micro.")
+    }
+
+    /** Nói câu hỏi rồi mới nghe (để micro không thu lại tiếng loa). TTS lỗi/chậm thì nghe luôn. */
+    private fun promptThenListen(s: Int) {
+        val engine = tts
+        if (!ttsReady || engine == null) {
+            // TTS có thể chưa khởi tạo xong: chờ tối đa 1.5 giây rồi nghe.
+            status.text = "Mời nói…"
+            main.postDelayed({ if (s == session && !listening) listen(s) }, if (engine == null) 0 else 1500)
+            return
+        }
+        status.text = "Mời nói…"
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) {}
+            override fun onDone(id: String?) { main.post { if (s == session && !listening) listen(s) } }
+            @Deprecated("Deprecated in Java")
+            override fun onError(id: String?) { main.post { if (s == session && !listening) listen(s) } }
         })
-        ReportUploader.send(this, action, intent) { status.text = it }
+        engine.speak("Bạn muốn tìm gì?", TextToSpeech.QUEUE_FLUSH, null, "ask$s")
+        main.postDelayed({ if (s == session && !listening) listen(s) }, 4000)
+    }
+
+    private fun listen(s: Int) {
+        if (s != session || isFinishing) return
+        listening = true
+        requestAudioFocus()
+        val rec = SpeechRecognizer.createSpeechRecognizer(this)
+        recognizer = rec
+        rec.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { status.text = "Đang nghe…" }
+            override fun onBeginningOfSpeech() { status.text = "Đang nghe…" }
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() { status.text = "Đang hiểu…" }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+            override fun onPartialResults(partial: Bundle?) {
+                partial?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    ?.takeIf { it.isNotBlank() }?.let { heard.text = it }
+            }
+            override fun onResults(results: Bundle?) {
+                if (s != session) return
+                val all = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+                done(all)
+            }
+            override fun onError(error: Int) {
+                if (s != session) return
+                fail(errorText(error), "lỗi nhận giọng nói $error")
+            }
+        })
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN")
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "vi-VN")
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+            .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        try {
+            rec.startListening(i)
+        } catch (t: Throwable) {
+            fail("Không bật được micro: ${t.javaClass.simpleName}", "startListening lỗi $t")
+        }
+    }
+
+    private fun done(all: List<String>) {
+        stopListening()
+        val best = all.firstOrNull().orEmpty()
+        heard.text = best
+        val action = VoiceCommand.parse(best)
+        val result = try {
+            when (action) {
+                is VoiceCommand.Action.YouTubeSearch -> {
+                    status.text = "Đang mở YouTube: ${action.query}"
+                    "YouTube tìm \"${action.query}\" (" + YouTube.search(this, action.query) + ")"
+                }
+                VoiceCommand.Action.OpenYouTube -> { status.text = "Đang mở YouTube"; "mở YouTube (" + YouTube.open(this) + ")" }
+                VoiceCommand.Action.Empty -> null
+            }
+        } catch (t: Throwable) {
+            "mở YouTube lỗi: $t"
+        }
+        EventLog.add(this, "Nghe được: ${all.take(3)} → ${result ?: "không có lệnh"}")
+        if (result == null) {
+            fail("Không nghe rõ. Bấm \"Nói lại\" hoặc nút mic.")
+            return
+        }
+        sendLightReport("VOICE_RESULT")
+        if (!result.contains("lỗi")) finish() else fail("Không mở được YouTube.")
+    }
+
+    private fun fail(message: String, log: String? = null) {
+        stopListening()
+        status.text = message
+        retry.isEnabled = true
+        if (log != null) EventLog.add(this, log)
+    }
+
+    private fun errorText(code: Int): String = when (code) {
+        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+            "Không nghe rõ. Bấm \"Nói lại\" hoặc nút mic."
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER ->
+            "Lỗi mạng khi nhận giọng nói (mã $code)."
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Thiếu quyền micro (mã $code)."
+        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Bộ nhận giọng nói đang bận, thử lại (mã $code)."
+        SpeechRecognizer.ERROR_AUDIO -> "Lỗi micro (mã $code)."
+        else -> "Lỗi nhận giọng nói (mã $code)."
+    }
+
+    private fun stopListening() {
+        listening = false
+        recognizer?.let { try { it.cancel(); it.destroy() } catch (_: Throwable) {} }
+        recognizer = null
+        abandonAudioFocus()
+    }
+
+    // Vặn nhỏ/tạm dừng nhạc trong lúc nghe.
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { }
+    @Suppress("DEPRECATION")
+    private fun requestAudioFocus() {
+        (getSystemService(Context.AUDIO_SERVICE) as AudioManager)
+            .requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+    }
+    @Suppress("DEPRECATION")
+    private fun abandonAudioFocus() {
+        (getSystemService(Context.AUDIO_SERVICE) as AudioManager).abandonAudioFocus(focusListener)
+    }
+
+    private fun sendLightReport(name: String) {
+        ReportUploader.send(this, name, intent, light = true) {}
+    }
+
+    override fun onDestroy() {
+        session++
+        stopListening()
+        tts?.shutdown()
+        tts = null
+        super.onDestroy()
     }
 
     companion object {
         private const val TAG = "CarVoice"
+        private const val REQ_MIC = 1
     }
 }

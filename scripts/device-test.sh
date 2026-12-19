@@ -5,6 +5,7 @@ OUT=device-test-out; mkdir -p $OUT
 PKG=com.thao.carvoice
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell settings put system font_scale 1.8   # giống đầu xe
+adb shell pm grant $PKG android.permission.RECORD_AUDIO
 adb logcat -c
 
 top() { adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | head -2; }
@@ -69,5 +70,10 @@ adb shell cmd package resolve-activity -a android.intent.action.VOICE_ASSIST | h
 adb logcat -d > $OUT/logcat.txt
 echo "== Crash / CarVoice log"
 grep -E "FATAL|AndroidRuntime|CarVoice|START u0" $OUT/logcat.txt | head -80
+if grep -q "FATAL EXCEPTION" $OUT/logcat.txt && grep -A3 "FATAL EXCEPTION" $OUT/logcat.txt | grep -q "$PKG"; then
+  echo "FAIL app bị dừng vì lỗi (FATAL EXCEPTION)"; grep -A20 "FATAL EXCEPTION" $OUT/logcat.txt | head -40; FAILS=$((FAILS+1))
+else echo "PASS không có lỗi làm app dừng"; fi
+echo "== Trạng thái màn hình nút mic (máy ảo không có Google: phải báo lỗi gọn, không dừng app)"
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*"' | head -10
 echo "== Kết quả: $FAILS FAIL"
 exit $FAILS
