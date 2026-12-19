@@ -13,6 +13,7 @@ import com.thao.carvoice.Ui.text
 class MainActivity : Activity() {
 
     private lateinit var status: TextView
+    private lateinit var updateStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,14 +25,27 @@ class MainActivity : Activity() {
         setContentView(Ui.screen(this, center = false) {
             text(getString(R.string.app_name), 40f, Ui.ACCENT, bold = true)
             text("Phiên bản ${info.versionName} (build $versionCode)", 24f, Ui.MUTED, topDp = 8)
-            status = text("Đang gửi báo cáo đầu xe lên GitHub…", 20f, Ui.MUTED, topDp = 8)
+            updateStatus = text("Đang kiểm tra bản mới…", 20f, Ui.MUTED, topDp = 8)
+            status = text("Đang gửi báo cáo đầu xe lên GitHub…", 20f, Ui.MUTED, topDp = 4)
             text(getString(R.string.howto_title), 30f, bold = true, topDp = 32)
             text(getString(R.string.howto_body), 24f, topDp = 12)
 
             addView(bigButton(getString(R.string.open_settings)) { openDefaultAppsSettings() })
             addView(bigButton("Gửi lại báo cáo đầu xe") { sendReport() })
+            addView(bigButton("Kiểm tra cập nhật") { checkUpdate(force = true) })
         })
         sendReport()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Mỗi lần quay lại app (kể cả sau khi bật quyền cài ứng dụng) đều kiểm tra bản mới.
+        checkUpdate(force = false)
+    }
+
+    private fun checkUpdate(force: Boolean) {
+        updateStatus.text = "Đang kiểm tra bản mới…"
+        Updater.checkAndUpdate(this, force) { updateStatus.text = it }
     }
 
     private fun sendReport() {

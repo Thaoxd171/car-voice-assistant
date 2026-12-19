@@ -70,3 +70,10 @@ Không gửi số serial, Android ID, tài khoản, Wi-Fi hay vị trí.
 
 Quyền ghi dùng secret `REPORT_TOKEN` của repo (fine-grained token chỉ cho repo này, quyền Contents: Read and write),
 được gắn vào APK lúc build. Muốn chặn gửi: xoá/thu hồi token trên GitHub.
+
+## Tự cập nhật
+
+Mỗi lần mở app (hoặc bấm **Kiểm tra cập nhật**), app hỏi GitHub bản mới nhất. Có bản mới thì app tự tải APK
+và mở màn hình cài đặt của Android, chỉ cần bấm **Cài đặt**. Lần đầu Android hỏi cho phép app
+"Cài ứng dụng không rõ nguồn": bật lên rồi quay lại app.
+Bấm **Huỷ** thì app không tự hỏi lại bản đó cho tới khi mở lại app hoặc bấm **Kiểm tra cập nhật**.

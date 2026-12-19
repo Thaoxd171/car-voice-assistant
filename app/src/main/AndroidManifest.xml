@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Tự cập nhật: tải APK mới từ GitHub và mở màn hình cài đặt -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Đọc danh sách app đã cài để biết đầu xe có gì (app chỉ dùng riêng, không lên Play) -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
@@ -54,5 +56,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".InstallResultReceiver"
+            android:exported="false" />
     </application>
 </manifest>

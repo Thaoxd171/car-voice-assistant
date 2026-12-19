@@ -18,4 +18,4 @@ jobs:
       - name: Build debug APK (không gắn token)
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug
