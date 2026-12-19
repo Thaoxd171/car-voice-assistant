@@ -1,0 +1,2135 @@
+{
+  "reportTime": "2026-12-19 20:20:43 +0700",
+  "trigger": "MAIN",
+  "triggerIntent": {
+    "action": "android.intent.action.MAIN",
+    "categories": [
+      "android.intent.category.LAUNCHER"
+    ],
+    "data": null,
+    "flags": "0x10000000",
+    "component": "com.thao.carvoice\/.MainActivity",
+    "extras": {}
+  },
+  "app": {
+    "versionName": "0.3.1",
+    "versionCode": 5,
+    "referrer": "android-app:\/\/vn.gotech.launcher"
+  },
+  "eventLog": [],
+  "build": {
+    "manufacturer": "sprd",
+    "brand": "SPRD",
+    "model": "ums512_1h10_Natv",
+    "device": "ums512_1h10",
+    "product": "ums512_1h10_Natv",
+    "hardware": "ums512_1h10",
+    "board": "ums512_1h10",
+    "display": "QP1A.190711.020 release-keys",
+    "fingerprint": "SPRD\/ums512_1h10_Natv\/ums512_1h10:12\/QP1A.190711.020\/45209:user\/release-keys",
+    "androidRelease": "12",
+    "sdkInt": 29,
+    "securityPatch": "2020-02-05",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "armeabi"
+    ]
+  },
+  "screen": {
+    "realWidthPx": 2000,
+    "realHeightPx": 1200,
+    "density": 1.5,
+    "densityDpi": 240,
+    "refreshRate": 46,
+    "screenWidthDp": 1333,
+    "screenHeightDp": 667,
+    "smallestWidthDp": 800,
+    "orientation": "landscape",
+    "fontScale": 1.7999999523162842,
+    "uiModeType": 1,
+    "nightMode": 16
+  },
+  "locale": {
+    "default": "vi-VN",
+    "timeZone": "Asia\/Ho_Chi_Minh"
+  },
+  "memory": {
+    "totalMB": 7752,
+    "availMB": 3736,
+    "memoryClassMB": 192
+  },
+  "intentHandlers": {
+    "android.intent.action.VOICE_COMMAND": {
+      "defaultResolvesTo": "android\/com.android.internal.app.ResolverActivity",
+      "handlers": [
+        {
+          "package": "com.google.android.googlequicksearchbox",
+          "class": "com.google.android.voicesearch.handsfree.HandsFreeActivity",
+          "label": "Google",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.thao.carvoice",
+          "class": "com.thao.carvoice.VoiceActivity",
+          "label": "Trợ lý giọng nói xe",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.intent.action.VOICE_ASSIST": {
+      "defaultResolvesTo": "com.thao.carvoice\/com.thao.carvoice.VoiceActivity",
+      "handlers": [
+        {
+          "package": "com.google.android.googlequicksearchbox",
+          "class": "com.google.android.googlequicksearchbox.GoogleAppVoiceAssistEntrypoint",
+          "label": "Google",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.thao.carvoice",
+          "class": "com.thao.carvoice.VoiceActivity",
+          "label": "Trợ lý giọng nói xe",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.intent.action.ASSIST": {
+      "defaultResolvesTo": "android\/com.android.internal.app.ResolverActivity",
+      "handlers": [
+        {
+          "package": "com.google.android.googlequicksearchbox",
+          "class": "com.google.android.googlequicksearchbox.GoogleAppImplicitActionAssistGatewayInternal",
+          "label": "Google",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.thao.carvoice",
+          "class": "com.thao.carvoice.VoiceActivity",
+          "label": "Trợ lý giọng nói xe",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.intent.action.SEARCH_LONG_PRESS": {
+      "defaultResolvesTo": "android\/com.android.internal.app.ResolverActivity",
+      "handlers": [
+        {
+          "package": "com.google.android.googlequicksearchbox",
+          "class": "com.google.android.googlequicksearchbox.ImplicitSearchLongPressEntrypointInternal",
+          "label": "Google",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.thao.carvoice",
+          "class": "com.thao.carvoice.VoiceActivity",
+          "label": "Trợ lý giọng nói xe",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.intent.action.WEB_SEARCH": {
+      "defaultResolvesTo": "android\/com.android.internal.app.ResolverActivity",
+      "handlers": [
+        {
+          "package": "com.android.chrome",
+          "class": "org.chromium.chrome.browser.searchwidget.SearchActivity",
+          "label": "Search",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.google.android.googlequicksearchbox",
+          "class": "com.google.android.search.core.google.GoogleSearch",
+          "label": "Google",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.intent.action.SEARCH": {
+      "defaultResolvesTo": "android\/com.android.internal.app.ResolverActivity",
+      "handlers": [
+        {
+          "package": "com.android.cts.priv.ctsshim",
+          "class": "com.android.cts.priv.ctsshim.InstallPriority",
+          "label": "com.android.cts.priv.ctsshim.InstallPriority",
+          "priority": 100,
+          "isDefault": false
+        },
+        {
+          "package": "com.android.vending",
+          "class": "com.google.android.finsky.activities.MainActivity",
+          "label": "Cửa hàng Play",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.android.vending",
+          "class": "com.android.vending.AssetBrowserActivity",
+          "label": "Cửa hàng Play",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.google.android.gms",
+          "class": "com.google.android.gms.icing.ui.SettingsContainerActivity",
+          "label": "Dịch vụ Google Play",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.google.android.youtube",
+          "class": "com.google.android.apps.youtube.app.application.Shell$ResultsActivity",
+          "label": "YouTube",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.android.chrome",
+          "class": "com.google.android.apps.chrome.IntentDispatcher",
+          "label": "Chrome",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.android.cts.ctsshim",
+          "class": "com.android.cts.ctsshim.InstallPriority",
+          "label": "com.android.cts.ctsshim.InstallPriority",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.google.android.gms",
+          "class": "com.google.android.gms.googlehelp.helpactivities.HelpActivity",
+          "label": "Trợ giúp",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.google.android.youtube",
+          "class": "com.google.android.apps.youtube.app.watchwhile.WatchWhileActivity",
+          "label": "YouTube",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.speech.action.RECOGNIZE_SPEECH": {
+      "defaultResolvesTo": "com.google.android.googlequicksearchbox\/com.google.android.voicesearch.intentapi.IntentApiActivity",
+      "handlers": [
+        {
+          "package": "com.google.android.googlequicksearchbox",
+          "class": "com.google.android.voicesearch.intentapi.IntentApiActivity",
+          "label": "Google",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.speech.action.VOICE_SEARCH_HANDS_FREE": {
+      "defaultResolvesTo": "android\/com.android.internal.app.ResolverActivity",
+      "handlers": [
+        {
+          "package": "com.google.android.googlequicksearchbox",
+          "class": "com.google.android.voicesearch.handsfree.HandsFreeActivity",
+          "label": "Google",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.thao.carvoice",
+          "class": "com.thao.carvoice.VoiceActivity",
+          "label": "Trợ lý giọng nói xe",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.speech.action.WEB_SEARCH": {
+      "defaultResolvesTo": "android\/com.android.internal.app.ResolverActivity",
+      "handlers": [
+        {
+          "package": "com.google.android.googlequicksearchbox",
+          "class": "com.google.android.voicesearch.handsfree.HandsFreeActivity",
+          "label": "Google",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.thao.carvoice",
+          "class": "com.thao.carvoice.VoiceActivity",
+          "label": "Trợ lý giọng nói xe",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.intent.action.MEDIA_BUTTON": {
+      "defaultResolvesTo": null,
+      "handlers": [
+        {
+          "package": "com.google.android.youtube",
+          "class": "com.google.android.libraries.youtube.player.ui.mediasession.MediaButtonIntentReceiverProvider$DefaultMediaButtonIntentReceiver",
+          "label": "YouTube",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.zing.zalo",
+          "class": "zm.voip.service.HeadsetButtonReceiver",
+          "label": "Zalo",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "android.media.action.MEDIA_PLAY_FROM_SEARCH": {
+      "defaultResolvesTo": "com.google.android.youtube\/com.google.android.apps.youtube.app.application.Shell_MediaSearchActivity",
+      "handlers": [
+        {
+          "package": "com.google.android.youtube",
+          "class": "com.google.android.apps.youtube.app.application.Shell_MediaSearchActivity",
+          "label": "YouTube",
+          "priority": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "HOME": {
+      "defaultResolvesTo": "vn.gotech.launcher\/vn.gotech.launcher.MainActivity",
+      "handlers": [
+        {
+          "package": "vn.gotech.launcher",
+          "class": "vn.gotech.launcher.MainActivity",
+          "label": "Gotech OS",
+          "priority": 0,
+          "isDefault": false
+        },
+        {
+          "package": "com.android.settings",
+          "class": "com.android.settings.FallbackHome",
+          "label": "",
+          "priority": -1000,
+          "isDefault": false
+        }
+      ]
+    }
+  },
+  "voiceSettings": {
+    "assistant": "com.google.android.googlequicksearchbox\/com.google.android.voiceinteraction.GsaVoiceInteractionService",
+    "voice_interaction_service": "com.google.android.googlequicksearchbox\/com.google.android.voiceinteraction.GsaVoiceInteractionService",
+    "voice_recognition_service": "com.google.android.googlequicksearchbox\/com.google.android.voicesearch.serviceapi.GoogleRecognitionService",
+    "default_input_method": "com.android.inputmethod.latin\/.LatinIME",
+    "enabled_accessibility_services": null
+  },
+  "speech": {
+    "recognitionAvailable": true,
+    "onDeviceRecognitionAvailable": null,
+    "recognitionServices": [
+      {
+        "package": "com.google.android.googlequicksearchbox",
+        "class": "com.google.android.voicesearch.serviceapi.GoogleRecognitionService",
+        "label": "Nhận dạng lời nói của Google",
+        "priority": 0,
+        "isDefault": false
+      }
+    ],
+    "ttsEngines": [
+      {
+        "package": "com.google.android.tts",
+        "class": "com.google.android.apps.speech.tts.googletts.service.GoogleTtsService",
+        "label": "Nhận dạng và tổng hợp giọng nói của Google",
+        "priority": 100,
+        "isDefault": false
+      }
+    ],
+    "recordAudioGranted": false,
+    "hasMicrophoneFeature": true
+  },
+  "audio": {
+    "mode": 0,
+    "musicActive": false,
+    "inputDevices": [
+      "15:ums512_1h10_Natv",
+      "15:ums512_1h10_Natv",
+      "18:ums512_1h10_Natv",
+      "16:ums512_1h10_Natv"
+    ],
+    "outputDevices": [
+      "2:ums512_1h10_Natv"
+    ]
+  },
+  "youtube": {
+    "searchIntentHandlers": [
+      {
+        "package": "com.google.android.youtube",
+        "class": "com.google.android.apps.youtube.app.application.Shell$ResultsActivity",
+        "label": "YouTube",
+        "priority": 0,
+        "isDefault": false
+      },
+      {
+        "package": "com.google.android.youtube",
+        "class": "com.google.android.apps.youtube.app.watchwhile.WatchWhileActivity",
+        "label": "YouTube",
+        "priority": 0,
+        "isDefault": false
+      }
+    ],
+    "youtubeUrlHandlers": [
+      {
+        "package": "com.google.android.youtube",
+        "class": "com.google.android.youtube.UrlActivity",
+        "label": "YouTube",
+        "priority": 0,
+        "isDefault": false
+      }
+    ],
+    "youtubeUrlDefault": "com.google.android.youtube\/com.google.android.youtube.UrlActivity"
+  },
+  "installedPackages": [
+    {
+      "package": "addon.sprd.downloadprovider",
+      "label": "Quản lý tải xuống",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "android",
+      "label": "Hệ thống Android",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "android.auto_generated_rro_product__",
+      "label": "android.auto_generated_rro_product__",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "android.auto_generated_rro_vendor__",
+      "label": "android.auto_generated_rro_vendor__",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "android.ext.services",
+      "label": "Android Services Library",
+      "versionName": "2019-09",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "android.overlay.dynamicNavBar",
+      "label": "android.overlay.dynamicNavBar",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "android.overlay.multiuser",
+      "label": "android.overlay.multiuser",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "android.overlay.navbar",
+      "label": "android.overlay.navbar",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "android.rockchip.update.service",
+      "label": "System Update",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.DeviceTest",
+      "label": "devicetest tool",
+      "versionName": "1.6.7",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.backupconfirm",
+      "label": "com.android.backupconfirm",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.bips",
+      "label": "Dịch vụ in mặc định",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.bluetooth",
+      "label": "Bluetooth",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.bluetoothmidiservice",
+      "label": "Bluetooth MIDI Service",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.bookmarkprovider",
+      "label": "Bookmark Provider",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.calculator2",
+      "label": "Máy tính",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.android.calllogbackup",
+      "label": "Call Log Backup\/Restore",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.captiveportallogin",
+      "label": "CaptivePortalLogin",
+      "versionName": "2019-09",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.carrierconfig",
+      "label": "com.android.carrierconfig",
+      "versionName": "1.0.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.carrierdefaultapp",
+      "label": "CarrierDefaultApp",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.cellbroadcastreceiver",
+      "label": "Phát sóng trên di động",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.certinstaller",
+      "label": "Trình cài đặt Chứng chỉ",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.chrome",
+      "label": "Chrome",
+      "versionName": "159.0.8154.107",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.android.companiondevicemanager",
+      "label": "Companion Device Manager",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.cts.ctsshim",
+      "label": "com.android.cts.ctsshim",
+      "versionName": "9-5374186",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.cts.priv.ctsshim",
+      "label": "com.android.cts.priv.ctsshim",
+      "versionName": "9-5374186",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.dreams.basic",
+      "label": "Chế độ ngủ cơ bản",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.dreams.phototable",
+      "label": "Trình bảo vệ màn hình ảnh",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.dynsystem",
+      "label": "Dynamic System Updates",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.egg",
+      "label": "Android Q Easter Egg",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.emergency",
+      "label": "Thông tin khẩn cấp",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.externalstorage",
+      "label": "Bộ nhớ ngoài",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.hotspot2",
+      "label": "OsuLogin",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.htmlviewer",
+      "label": "Trình xem HTML",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.inputdevices",
+      "label": "Thiết bị đầu vào",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.inputmethod.latin",
+      "label": "Bàn phím Android (AOSP)",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.display.cutout.emulation.corner",
+      "label": "Vết cắt ở góc",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.display.cutout.emulation.double",
+      "label": "Vết cắt kép",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.display.cutout.emulation.tall",
+      "label": "Vết cắt cao",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.gestural",
+      "label": "Gestural Navigation Bar",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.gestural_extra_wide_back",
+      "label": "Gestural Navigation Bar",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.gestural_narrow_back",
+      "label": "Gestural Navigation Bar",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.gestural_wide_back",
+      "label": "Gestural Navigation Bar",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.threebutton",
+      "label": "3 Button Navigation Bar",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.twobutton",
+      "label": "2 Button Navigation Bar",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.keychain",
+      "label": "Chuỗi chính",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.launcher3",
+      "label": "Quickstep",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.localtransport",
+      "label": "com.android.localtransport",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.location.fused",
+      "label": "Vị trí được hợp nhất",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.managedprovisioning",
+      "label": "Thiết lập hồ sơ công việc",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.mms.service",
+      "label": "MmsService",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.modemnotifier",
+      "label": "Modem Notifier",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.modulemetadata",
+      "label": "Module Metadata",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.mtp",
+      "label": "Máy chủ MTP",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.networkstack.inprocess",
+      "label": "NetworkStack",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.networkstack.permissionconfig",
+      "label": "com.android.server.NetworkPermissionConfig",
+      "versionName": "2019-09",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.ons",
+      "label": "com.android.ons",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.overlay.wallpaperconfig",
+      "label": "com.android.overlay.wallpaperconfig",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.pacprocessor",
+      "label": "PacProcessor",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.partnerbrowsercustomizations.example",
+      "label": "com.android.partnerbrowsercustomizations.example",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.permissioncontroller",
+      "label": "Trình điều khiển quyền",
+      "versionName": "29 system image",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.phone",
+      "label": "Dịch vụ điện thoại",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.printspooler",
+      "label": "Print Spooler",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.blockednumber",
+      "label": "Lưu số điện thoại bị chặn",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.calendar",
+      "label": "Dung lượng Lịch",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.contacts",
+      "label": "Bộ nhớ Danh bạ",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.downloads",
+      "label": "Trình quản lý Tải xuống",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.downloads.ui",
+      "label": "Tệp đã tải xuống",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.media",
+      "label": "Bộ nhớ phương tiện",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.partnerbookmarks",
+      "label": "com.android.providers.partnerbookmarks",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.settings",
+      "label": "Lưu trữ bộ nhớ",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.telephony",
+      "label": "Bộ nhớ đ.thoại+tin nhắn",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.providers.userdictionary",
+      "label": "Từ điển người dùng",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.provision",
+      "label": "com.android.provision",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.proxyhandler",
+      "label": "ProxyHandler",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.se",
+      "label": "SecureElementApplication",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.server.telecom",
+      "label": "Quản lý cuộc gọi",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.settings",
+      "label": "Cài đặt",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.settings.intelligence",
+      "label": "Gợi ý cài đặt",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.settings.overlay.oversea",
+      "label": "com.android.settings.overlay.oversea",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.sharedstoragebackup",
+      "label": "com.android.sharedstoragebackup",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.shell",
+      "label": "Shell",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.simappdialog",
+      "label": "Sim App Dialog",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.smspush",
+      "label": "com.android.smspush",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.sprd.telephony.server",
+      "label": "com.android.sprd.telephony.server",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.statementservice",
+      "label": "Intent Filter Verification Service",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.storagemanager",
+      "label": "Trình quản lý bộ nhớ",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.systemui",
+      "label": "Giao diện người dùng",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.color.black",
+      "label": "Black",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.color.cinnamon",
+      "label": "Cinnamon",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.color.green",
+      "label": "Green",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.color.ocean",
+      "label": "Ocean",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.color.orchid",
+      "label": "Orchid",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.color.purple",
+      "label": "Purple",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.color.space",
+      "label": "Space",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.font.notoserifsource",
+      "label": "Noto Serif \/ Source Sans Pro",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon.roundedrect",
+      "label": "Rounded Rectangle",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon.square",
+      "label": "Square",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon.squircle",
+      "label": "Squircle",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon.teardrop",
+      "label": "Teardrop",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.circular.android",
+      "label": "Circular",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.circular.launcher",
+      "label": "Circular",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.circular.settings",
+      "label": "Circular",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.circular.systemui",
+      "label": "Circular",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.circular.themepicker",
+      "label": "Circular",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.filled.android",
+      "label": "Filled",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.filled.launcher",
+      "label": "Filled",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.filled.settings",
+      "label": "Filled",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.filled.systemui",
+      "label": "Filled",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.filled.themepicker",
+      "label": "Filled",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.rounded.android",
+      "label": "Rounded",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.rounded.launcher",
+      "label": "Rounded",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.rounded.settings",
+      "label": "Rounded",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.theme.icon_pack.rounded.systemui",
+      "label": "Rounded",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.traceur",
+      "label": "Theo dõi hệ thống",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.vending",
+      "label": "Cửa hàng Google Play",
+      "versionName": "55.1.11-29 [0] [PR] 1043531870",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.android.vpndialogs",
+      "label": "VpnDialogs",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.wallpaper",
+      "label": "Hình nền",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.wallpaper.livepicker",
+      "label": "Trình chọn Hình nền Động",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.wallpaperbackup",
+      "label": "com.android.wallpaperbackup",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.android.wallpapercropper",
+      "label": "com.android.wallpapercropper",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.ankai.cardvr",
+      "label": "HD DVR",
+      "versionName": "v1.0.0",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.fyt.screenbutton",
+      "label": "Trợ lý màn hình",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.google.android.apps.maps",
+      "label": "Maps",
+      "versionName": "26.50.01.1037654286",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.google.android.apps.restore",
+      "label": "Thiết lập Android",
+      "versionName": "1.0.334154002",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.apps.wellbeing",
+      "label": "Digital Wellbeing",
+      "versionName": "1.51.1038751742 (899817)",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.configupdater",
+      "label": "ConfigUpdater",
+      "versionName": "10-5771379",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.contactkeys",
+      "label": "Android System Key Verifier",
+      "versionName": "1.502.1032832756",
+      "system": false,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.ext.shared",
+      "label": "Android Shared Library",
+      "versionName": "1",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.feedback",
+      "label": "Tác nhân p.hồi Market",
+      "versionName": "10-5771379",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.gms",
+      "label": "Dịch vụ Google Play",
+      "versionName": "26.45.31 (100400-1020418964)",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.gms.location.history",
+      "label": "Lịch sử vị trí trên Google",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.gmsintegration",
+      "label": "Google Sample Home Screen",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.googlequicksearchbox",
+      "label": "Google",
+      "versionName": "17.6.59.ve.arm64",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.google.android.gsf",
+      "label": "Khung Dịch vụ của Google",
+      "versionName": "10-6475670",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.onetimeinitializer",
+      "label": "Google One Time Init",
+      "versionName": "10-5771379",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.overlay.gmsconfig",
+      "label": "com.google.android.overlay.gmsconfig",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.overlay.gmsgsaconfig",
+      "label": "com.google.android.overlay.gmsgsaconfig",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.packageinstaller",
+      "label": "Trình cài đặt gói",
+      "versionName": "10-6052471",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.partnersetup",
+      "label": "Google Partner Setup",
+      "versionName": "100.966231907",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.printservice.recommendation",
+      "label": "Print Service Recommendation Service",
+      "versionName": "1.3.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.projection.gearhead",
+      "label": "Android Auto",
+      "versionName": "18.2.664624-release",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.syncadapters.calendar",
+      "label": "Đồng bộ hóa lịch của Google",
+      "versionName": "6.0.44-267540251-release",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.syncadapters.contacts",
+      "label": "Đồng bộ hóa danh sách liên hệ của Google",
+      "versionName": "10-5771379",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.tts",
+      "label": "Nhận dạng và tổng hợp giọng nói của Google",
+      "versionName": "googletts.google-speech-apk_20261109.02_p0.1017739697",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.verifier",
+      "label": "Android Developer Verifier",
+      "versionName": "1.0.991779013",
+      "system": false,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.webview",
+      "label": "Android System WebView",
+      "versionName": "159.0.8154.107",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.google.android.youtube",
+      "label": "YouTube",
+      "versionName": "21.49.128-SECONDARY",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.gotech.gtstore",
+      "label": "G-Store",
+      "versionName": "1.0.8",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.hpd.cpufan",
+      "label": "Fan",
+      "versionName": "1.1",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.ilyabogdanovich.geotracker",
+      "label": "Geo Tracker",
+      "versionName": "5.7.2",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.mgoogle.android.gms",
+      "label": "Vanced microG",
+      "versionName": "0.2.24.220220",
+      "system": false,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.autoslt",
+      "label": "AutoSLT",
+      "versionName": "R20.0204",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.cameraipcontrol",
+      "label": "CameraIPControl",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.engineermode",
+      "label": "EngineerMode",
+      "versionName": "2.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.firewall",
+      "label": "CallFireWall",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.logmanager",
+      "label": "YLog",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.omacp",
+      "label": "OtaOmaHandler",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.powersavemodelauncher",
+      "label": "PowerSaveModeLauncher",
+      "versionName": "10",
+      "system": true,
+      "enabled": false,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.systemupdate",
+      "label": "Cập nhật hệ thống",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.uasetting",
+      "label": "UASetting",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.uplmnsettings",
+      "label": "Ưu tiên",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.sprd.validationtools",
+      "label": "ValidationTools",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.spreadtrum.ims",
+      "label": "com.spreadtrum.ims.ImsApp",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.spreadtrum.proxy.nfwlocation",
+      "label": "Carrier Location",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.spreadtrum.sgps",
+      "label": "SGPS",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.spreadtrum.vce",
+      "label": "com.spreadtrum.vce.VceDaemon",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.av",
+      "label": "AUX",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.bt",
+      "label": "Bluetooth",
+      "versionName": "5.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.calibration",
+      "label": "Touch Screen Study",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.canbus",
+      "label": "Thông tin xe",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.carlink",
+      "label": "Car Link 2.0",
+      "versionName": "2.23.0905.1911",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.carmark",
+      "label": "Logo bộ",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.carradio",
+      "label": "Radio",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": false,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.carui",
+      "label": "Car UI",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": false,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.cs",
+      "label": "Cast Screen",
+      "versionName": "23.0710.1657",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.eq",
+      "label": "Bộ cân bằng",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.filemanager",
+      "label": "Quản lý tập tin",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.fourcamera2",
+      "label": "Camera 360 độ",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.frontvideo",
+      "label": "Front Video",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.fytgesture",
+      "label": "Gesture",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.gallery",
+      "label": "Hình ảnh",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.guide",
+      "label": "Hướng dẫn thao tác",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.market",
+      "label": "App Store",
+      "versionName": "1.2.4",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.ms",
+      "label": "MainServer",
+      "versionName": "2.23.0905.1045",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.music",
+      "label": "Máy nghe nhạc",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.onekeynavi",
+      "label": "Bản đồ",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.protocolupdate",
+      "label": "Protocol data",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.ps",
+      "label": "PlatformServer",
+      "versionName": "1.0.1",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.radio",
+      "label": "Radio",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.rightcamera",
+      "label": "Right Camera",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.settings",
+      "label": "Thiết lập",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.sha",
+      "label": "ShaVoiceService",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.ss",
+      "label": "SubServer",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.steer",
+      "label": "Điều khiển vô lăng",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.tv",
+      "label": "TV",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.syu.us",
+      "label": "UI Server",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.syu.video",
+      "label": "Trình phát video",
+      "versionName": "1.0",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.teamviewer.quicksupport.addon.aosp",
+      "label": "QuickSupport Add-On",
+      "versionName": "10.0.3086",
+      "system": false,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.teamviewer.quicksupport.market",
+      "label": "QuickSupport",
+      "versionName": "15.21.113",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.thao.carvoice",
+      "label": "Trợ lý giọng nói xe",
+      "versionName": "0.3.1",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.unisoc.launcher.customization",
+      "label": "Unisoc Home Screen",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.unisoc.storageclearmanager",
+      "label": "StorageClearManage",
+      "versionName": "10",
+      "system": true,
+      "enabled": true,
+      "launcher": false
+    },
+    {
+      "package": "com.vietmap.s1OBU",
+      "label": "VIETMAP S1",
+      "versionName": "1.1",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "com.zing.zalo",
+      "label": "Zalo",
+      "versionName": "26.12.01",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "vn.carmap",
+      "label": "CarMap",
+      "versionName": "1.1.3",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "vn.gotech.baohanh",
+      "label": "G-SERVICE",
+      "versionName": "2.0.4",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "vn.gotech.launcher",
+      "label": "Gotech OS",
+      "versionName": "2.2.39",
+      "system": true,
+      "enabled": true,
+      "launcher": true
+    },
+    {
+      "package": "vn.vietmap.live",
+      "label": "VIETMAP LIVE",
+      "versionName": "3.4.5",
+      "system": false,
+      "enabled": true,
+      "launcher": true
+    }
+  ],
+  "systemFeatures": [
+    "android.hardware.audio.output",
+    "android.hardware.biometrics.face",
+    "android.hardware.bluetooth",
+    "android.hardware.bluetooth_le",
+    "android.hardware.broadcastradio",
+    "android.hardware.camera",
+    "android.hardware.camera.any",
+    "android.hardware.camera.front",
+    "android.hardware.faketouch",
+    "android.hardware.location",
+    "android.hardware.location.gps",
+    "android.hardware.location.network",
+    "android.hardware.microphone",
+    "android.hardware.opengles.aep",
+    "android.hardware.ram.normal",
+    "android.hardware.screen.landscape",
+    "android.hardware.screen.portrait",
+    "android.hardware.sensor.accelerometer",
+    "android.hardware.sensor.compass",
+    "android.hardware.sensor.gyroscope",
+    "android.hardware.sensor.light",
+    "android.hardware.sensor.proximity",
+    "android.hardware.sensor.stepcounter",
+    "android.hardware.sensor.stepdetector",
+    "android.hardware.telephony",
+    "android.hardware.telephony.cdma",
+    "android.hardware.telephony.gsm",
+    "android.hardware.telephony.ims",
+    "android.hardware.touchscreen",
+    "android.hardware.touchscreen.multitouch",
+    "android.hardware.touchscreen.multitouch.distinct",
+    "android.hardware.usb.accessory",
+    "android.hardware.usb.host",
+    "android.hardware.vulkan.compute",
+    "android.hardware.vulkan.level",
+    "android.hardware.vulkan.version",
+    "android.hardware.wifi",
+    "android.hardware.wifi.direct",
+    "android.hardware.wifi.passpoint",
+    "android.software.activities_on_secondary_displays",
+    "android.software.adoptable_storage",
+    "android.software.app_widgets",
+    "android.software.autofill",
+    "android.software.backup",
+    "android.software.cant_save_state",
+    "android.software.companion_device_setup",
+    "android.software.connectionservice",
+    "android.software.cts",
+    "android.software.device_admin",
+    "android.software.home_screen",
+    "android.software.input_methods",
+    "android.software.ipsec_tunnels",
+    "android.software.live_wallpaper",
+    "android.software.managed_users",
+    "android.software.midi",
+    "android.software.picture_in_picture",
+    "android.software.print",
+    "android.software.secure_lock_screen",
+    "android.software.voice_recognizers",
+    "android.software.webview",
+    "com.google.android.feature.WELLBEING"
+  ]
+}
