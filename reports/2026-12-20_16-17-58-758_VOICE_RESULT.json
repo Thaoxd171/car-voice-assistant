@@ -1,0 +1,77 @@
+{
+  "reportTime": "2026-12-20 16:17:58 +0700",
+  "trigger": "VOICE_RESULT",
+  "light": true,
+  "triggerIntent": {
+    "action": "android.intent.action.VOICE_ASSIST",
+    "categories": [],
+    "data": null,
+    "flags": "0x10a00000",
+    "component": "com.thao.carvoice\/.VoiceActivity",
+    "extras": {}
+  },
+  "app": {
+    "versionName": "0.5.0",
+    "versionCode": 13,
+    "referrer": "android-app:\/\/com.syu.ms"
+  },
+  "eventLog": [
+    "2026-12-19 20:28:16  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-19 21:03:36  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-19 21:06:52  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-19 21:07:06  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-19 21:07:29  Nghe được: [Mở YouTube] → mở YouTube (app)",
+    "2026-12-19 21:07:46  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-19 21:08:02  Nghe được: [Tìm bài hát memory, Tìm bài hát memary] → YouTube tìm \"bài hát memory\" (app)",
+    "2026-12-19 21:08:12  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-19 21:08:48  lỗi nhận giọng nói 7",
+    "2026-12-19 21:08:55  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-19 21:09:12  Nghe được: [Tìm bài hát set Of You, Tìm bài hát set up you] → YouTube tìm \"bài hát set of you\" (app)",
+    "2026-12-20 15:59:59  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:00:04  Nghe được (kết quả tạm, 3.5s): [Mở YouTube] → mở YouTube (app)",
+    "2026-12-20 16:00:09  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:00:17  Nghe được (kết quả tạm, 5.8s): [Tìm nhạc trẻ mới nhất] → YouTube tìm \"nhạc trẻ mới nhất\" (app)",
+    "2026-12-20 16:00:32  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:00:44  Nghe được (kết quả tạm, 10.1s): [mở video số 2 trên YouTube đang mở] → YouTube phát \"số 2 trên youtube đang mở\" (play)",
+    "2026-12-20 16:03:08  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:03:15  Nghe được (kết quả tạm, 6.1s): [Mở VietMap] → YouTube phát \"vietmap\" (play)",
+    "2026-12-20 16:03:48  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:03:56  Nghe được (kết quả tạm, 6.1s): [ilid music 2027] → YouTube tìm \"ilid music 2027\" (app)",
+    "2026-12-20 16:04:00  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:04:06  Nghe được (kết quả tạm, 5.0s): [music 2017] → YouTube tìm \"music 2017\" (app)",
+    "2026-12-20 16:04:16  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:04:23  Nghe được (kết quả tạm, 5.3s): [2027] → YouTube tìm \"2027\" (app)",
+    "2026-12-20 16:04:29  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:04:35  Nghe được (kết quả tạm, 3.9s): [2027] → YouTube tìm \"2027\" (app)",
+    "2026-12-20 16:04:42  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:04:49  Nghe được (kết quả tạm, 5.7s): [Christmas 2017] → YouTube tìm \"christmas 2017\" (app)",
+    "2026-12-20 16:04:54  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:05:02  Nghe được (kết quả tạm, 6.3s): [2027 music] → YouTube tìm \"2027 music\" (app)",
+    "2026-12-20 16:17:52  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 16:17:58  Nghe được (kết quả tạm, 4.4s): [Mở YouTube] → mở app YouTube"
+  ],
+  "speech": {
+    "recognitionAvailable": true,
+    "onDeviceRecognitionAvailable": null,
+    "recognitionServices": [
+      {
+        "package": "com.google.android.googlequicksearchbox",
+        "class": "com.google.android.voicesearch.serviceapi.GoogleRecognitionService",
+        "label": "Nhận dạng lời nói của Google",
+        "priority": 0,
+        "isDefault": false
+      }
+    ],
+    "ttsEngines": [
+      {
+        "package": "com.google.android.tts",
+        "class": "com.google.android.apps.speech.tts.googletts.service.GoogleTtsService",
+        "label": "Nhận dạng và tổng hợp giọng nói của Google",
+        "priority": 100,
+        "isDefault": false
+      }
+    ],
+    "recordAudioGranted": true,
+    "hasMicrophoneFeature": true
+  }
+}
