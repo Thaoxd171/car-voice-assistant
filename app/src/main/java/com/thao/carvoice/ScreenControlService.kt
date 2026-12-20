@@ -52,6 +52,38 @@ class ScreenControlService : AccessibilityService() {
         attempt()
     }
 
+    /** Bấm phần tử có chữ khớp nhất với label ở app đang hiện; chưa thấy thì chờ tới hết timeout. */
+    fun clickText(label: String, timeoutMs: Long = 8_000) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        fun attempt() {
+            var best: AccessibilityNodeInfo? = null
+            var bestScore = 0
+            for (root in roots()) {
+                if (root.packageName?.toString() == packageName) continue // không bấm vào chính app này
+                walk(root) { n ->
+                    if (n.isVisibleToUser) {
+                        val rank = maxOf(TextMatch.rank(label, n.text), TextMatch.rank(label, n.contentDescription))
+                        // Cùng độ khớp thì ưu tiên phần tử bấm được (nút) hơn dòng chữ.
+                        val score = if (rank == 0) 0 else rank * 2 + (if (n.isClickable) 1 else 0)
+                        if (score > bestScore) { bestScore = score; best = n }
+                    }
+                }
+            }
+            val node = best
+            if (node != null) {
+                val how = click(node)
+                EventLog.add(this, "Bấm \"$label\": đã bấm ($how) \"${(node.text ?: node.contentDescription)?.take(40)}\" trong ${node.packageName}")
+                return
+            }
+            if (System.currentTimeMillis() < deadline) {
+                main.postDelayed({ attempt() }, 500)
+            } else {
+                EventLog.add(this, "Bấm \"$label\": không thấy. Màn hình có: " + visibleLabels().take(40))
+            }
+        }
+        attempt()
+    }
+
     /** Bấm video thứ n trong danh sách YouTube đang hiện; danh sách chưa tải xong thì chờ tới hết timeout. */
     fun openResult(n: Int, timeoutMs: Long = 8_000) {
         val deadline = System.currentTimeMillis() + timeoutMs

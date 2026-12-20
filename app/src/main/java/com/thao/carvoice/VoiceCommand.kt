@@ -13,6 +13,8 @@ object VoiceCommand {
         data class YouTubePlay(val query: String) : Action()
         /** Bấm video thứ n (1 = đầu tiên) trong danh sách đang hiện (cần Trợ năng). */
         data class OpenResult(val n: Int) : Action()
+        /** Bấm phần tử có chữ này trên màn hình đang hiện (cần Trợ năng). */
+        data class ClickText(val label: String) : Action()
         /** Chỉ nói "YouTube" / "mở YouTube": mở app YouTube. */
         object OpenYouTube : Action()
         /** Không nghe được chữ nào có nghĩa. */
@@ -101,12 +103,33 @@ object VoiceCommand {
         else -> 600L
     }
 
-    fun normalize(raw: String): String =
-        raw.lowercase(VI).replace(Regex("""[.,!?;:"“”]"""), " ").replace(Regex("""\s+"""), " ").trim()
+    private val CLICK_PREFIXES = listOf("bấm vào nút", "nhấn vào nút", "bấm nút", "nhấn nút", "ấn nút", "chọn nút",
+        "bấm vào", "nhấn vào", "ấn vào", "bấm", "nhấn", "ấn").sortedByDescending { it.length }
+    // Tên nút nói trơn cũng là lệnh bấm.
+    private val BARE_BUTTONS = setOf("đăng nhập")
 
-    fun parse(raw: String): Action {
-        var t = normalize(raw)
-        if (t.isEmpty()) return Action.Empty
+    private fun clickLabel(t: String): String? {
+        if (t in BARE_BUTTONS) return t
+        for (p in CLICK_PREFIXES) if (t.startsWith("$p ")) return t.removePrefix(p).trim().ifEmpty { null }
+        return null
+    }
+
+    /** Yêu cầu mở app: tên app nói ra và (nếu có) nút cần bấm sau khi app mở. */
+    data class AppRequest(val appName: String, val thenClick: String?)
+
+    private val APP_RE = Regex("""^(?:mở ứng dụng|mở app|khởi động|mở|vào|bật)\s+(.+?)(?:\s+(?:và|rồi)\s+(?:(?:bấm|nhấn|ấn)\s+)?(?:nút\s+)?(.+))?$""")
+    private val LOGIN_RE = Regex("""^đăng nhập\s+(?:vào\s+)?(.+)$""")
+
+    /** Chỉ tách câu; app có tồn tại không do AppMatcher quyết định, không có thì hiểu câu theo parse(). */
+    fun appRequest(raw: String): AppRequest? {
+        val t = stripFillers(normalize(raw))
+        LOGIN_RE.matchEntire(t)?.let { return AppRequest(it.groupValues[1], "đăng nhập") }
+        val m = APP_RE.matchEntire(t) ?: return null
+        return AppRequest(m.groupValues[1], m.groupValues[2].ifEmpty { null })
+    }
+
+    private fun stripFillers(text: String): String {
+        var t = text
         var stripped = true
         while (stripped) {
             stripped = false
@@ -114,8 +137,18 @@ object VoiceCommand {
                 if (t.endsWith(" $f")) { t = t.removeSuffix(f).trim(); stripped = true; break }
             }
         }
+        return t
+    }
+
+    fun normalize(raw: String): String =
+        raw.lowercase(VI).replace(Regex("""[.,!?;:"“”]"""), " ").replace(Regex("""\s+"""), " ").trim()
+
+    fun parse(raw: String): Action {
+        var t = stripFillers(normalize(raw))
+        if (t.isEmpty()) return Action.Empty
         MEDIA[t]?.let { return it }
         ordinal(t)?.let { return Action.OpenResult(it) }
+        clickLabel(t)?.let { return Action.ClickText(it) }
         val mentionsYouTube = t.contains("youtube")
         var sawSearch = false
         var sawPlay = false

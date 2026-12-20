@@ -51,7 +51,7 @@ class VoiceActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(Ui.screen(this, center = true) {
             title = text("Mời bạn nói", 40f, Ui.ACCENT, bold = true)
-            text("Ví dụ: \"phát nhạc bolero\" · \"tìm hài\" · \"mở bài đầu tiên\" · \"next\" · \"dừng\" · \"bỏ qua quảng cáo\"", 22f, Ui.MUTED, topDp = 8)
+            text("Ví dụ: \"phát nhạc bolero\" · \"mở bài đầu tiên\" · \"next\" · \"bỏ qua quảng cáo\" · \"mở Vietmap\" · \"bấm đăng nhập\"", 22f, Ui.MUTED, topDp = 8)
             heard = text("", 36f, topDp = 24)
             status = text("", 22f, Ui.MUTED, topDp = 16)
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
@@ -196,9 +196,20 @@ class VoiceActivity : Activity() {
         stopListening()
         val best = all.firstOrNull().orEmpty()
         heard.text = best
-        val action = VoiceCommand.parse(best)
+        // "mở <tên app>": có app trên xe khớp tên thì mở app; không thì hiểu theo lệnh YouTube như cũ.
+        val request = VoiceCommand.appRequest(best)
+        val match = request?.let { AppMatcher.find(it.appName, launcherApps()) } ?: AppMatcher.Result.None
+        if (match is AppMatcher.Result.Ambiguous) {
+            val names = match.apps.joinToString(", ") { it.label }
+            EventLog.add(this, "Nghe được ($source, ${seconds}s): ${all.take(3)} → nhiều app khớp: $names")
+            fail("Có nhiều app tên giống vậy: $names. Hãy nói rõ tên.")
+            return
+        }
+        val action = if (match is AppMatcher.Result.Found) null else VoiceCommand.parse(best)
         val result = try {
             when (action) {
+                null -> openApp((match as AppMatcher.Result.Found).app, request?.thenClick)
+                is VoiceCommand.Action.ClickText -> clickText(action.label)
                 is VoiceCommand.Action.YouTubeSearch -> {
                     status.text = "Đang mở YouTube: ${action.query}"
                     "YouTube tìm \"${action.query}\" (" + YouTube.search(this, action.query) + ")"
@@ -240,6 +251,33 @@ class VoiceActivity : Activity() {
         val app = applicationContext
         main.postDelayed({ MediaControl.press(app, keyCode) }, 600)
         return "phím media: $label"
+    }
+
+    private fun launcherApps(): List<AppMatcher.App> =
+        packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
+        ).filter { it.activityInfo.packageName != packageName }
+            .map { AppMatcher.App(it.loadLabel(packageManager).toString(), it.activityInfo.packageName) }
+
+    /** Mở app; có thenClick thì chờ app hiện rồi bấm nút đó (cần Trợ năng). */
+    private fun openApp(app: AppMatcher.App, thenClick: String?): String {
+        val launch = packageManager.getLaunchIntentForPackage(app.packageName)
+            ?: return "mở ${app.label} lỗi: không có màn hình khởi động"
+        status.text = "Đang mở ${app.label}"
+        startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (thenClick == null) return "mở app ${app.label}"
+        val service = ScreenControlService.instance
+            ?: return "mở app ${app.label}; chưa bật Trợ năng nên không bấm được \"$thenClick\""
+        main.postDelayed({ service.clickText(thenClick, 15_000) }, 1500)
+        return "mở app ${app.label} rồi bấm \"$thenClick\""
+    }
+
+    private fun clickText(label: String): String {
+        val service = ScreenControlService.instance
+            ?: return skipAd().replace("bỏ qua quảng cáo", "bấm \"$label\"")
+        status.text = "Bấm \"$label\""
+        main.postDelayed({ service.clickText(label) }, 700)
+        return "bấm \"$label\": đang tìm"
     }
 
     private fun openResult(n: Int): String {

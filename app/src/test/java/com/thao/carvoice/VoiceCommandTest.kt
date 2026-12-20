@@ -101,6 +101,14 @@ class VoiceCommandTest {
         "hai" to s("hai"),
         "mở 3" to p("3"),
         "một" to s("một"),
+        // Bấm nút theo chữ trên màn hình
+        "bấm đăng nhập" to Action.ClickText("đăng nhập"),
+        "Bấm nút Đăng nhập" to Action.ClickText("đăng nhập"),
+        "đăng nhập" to Action.ClickText("đăng nhập"),
+        "đăng nhập đi" to Action.ClickText("đăng nhập"),
+        "nhấn vào tìm kiếm" to Action.ClickText("tìm kiếm"),
+        "bấm" to s("bấm"),
+        "bấm số 2" to n(2),
         // Câu thật trên xe 2026-12-19
         "Mở YouTube" to Action.OpenYouTube,
         "Tìm bài hát memory" to s("bài hát memory"),
@@ -117,6 +125,27 @@ class VoiceCommandTest {
             "tìm" to 1500L, "" to 1500L,
         )
         for ((t, ms) in cases) assertEquals("\"$t\"", ms, VoiceCommand.settleDelayMs(t))
+    }
+
+    /** Tách câu mở app: (tên app, nút bấm sau đó). Có app thật hay không do AppMatcher quyết định. */
+    @Test
+    fun appRequestTable() {
+        val cases = listOf(
+            "mở vietmap" to VoiceCommand.AppRequest("vietmap", null),
+            "Mở Việt Map đi" to VoiceCommand.AppRequest("việt map", null),
+            "vào zalo" to VoiceCommand.AppRequest("zalo", null),
+            "mở ứng dụng radio" to VoiceCommand.AppRequest("radio", null),
+            "mở vietmap và đăng nhập" to VoiceCommand.AppRequest("vietmap", "đăng nhập"),
+            "mở vietmap rồi bấm nút đăng nhập" to VoiceCommand.AppRequest("vietmap", "đăng nhập"),
+            "đăng nhập vietmap" to VoiceCommand.AppRequest("vietmap", "đăng nhập"),
+            "đăng nhập vào vietmap" to VoiceCommand.AppRequest("vietmap", "đăng nhập"),
+            "mở bài hát em và anh" to VoiceCommand.AppRequest("bài hát em", "anh"), // không có app tên vậy → parse()
+            "đăng nhập" to null,
+            "tìm vietmap" to null,
+            "next" to null,
+            "" to null,
+        )
+        for ((said, expected) in cases) assertEquals("\"$said\"", expected, VoiceCommand.appRequest(said))
     }
 
     @Test
