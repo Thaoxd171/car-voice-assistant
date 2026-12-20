@@ -9,6 +9,7 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
@@ -27,6 +28,37 @@ class ScreenControlService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() {}
+
+    private var consumedKey = -1
+    private val loggedKeys = mutableSetOf<Int>()
+
+    /**
+     * Phím cứng (nút vô lăng). Nút ▶ (MEDIA_NEXT) khi YouTube đang hiện quảng cáo có nút Bỏ qua → bấm
+     * Bỏ qua; còn lại để phím đi tiếp (YouTube tự qua bài).
+     */
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        val code = event.keyCode
+        if (event.action == KeyEvent.ACTION_UP) {
+            if (code == consumedKey) { consumedKey = -1; return true }
+            return false
+        }
+        if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return code == consumedKey
+        // Ghi mỗi loại phím không phải chữ một lần, để biết nút vô lăng gửi phím gì.
+        if (!event.isPrintingKey && loggedKeys.add(code)) {
+            EventLog.add(this, "Phím cứng: ${KeyEvent.keyCodeToString(code)} ($code) thiết bị=${event.device?.name}")
+        }
+        if (code != KeyEvent.KEYCODE_MEDIA_NEXT) return false
+        val youtubeInFront = rootInActiveWindow?.packageName?.toString() == YouTube.PACKAGE
+        val skip = if (youtubeInFront) findSkip() else null
+        return when (WheelKey.decide(code, youtubeInFront, skip != null)) {
+            WheelKey.Decision.SKIP_AD -> {
+                EventLog.add(this, "Nút ▶ vô lăng: bỏ qua quảng cáo (${click(skip!!)})")
+                consumedKey = code
+                true
+            }
+            WheelKey.Decision.PASS -> false
+        }
+    }
 
     override fun onDestroy() {
         if (instance === this) instance = null

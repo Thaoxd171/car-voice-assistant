@@ -35,7 +35,8 @@ class AppMatcherTest {
         "camera" to Result.Found(cam),            // bắt đầu bằng
         "máy nghe nhạc" to Result.Found(music),
         "g" to Result.None,                       // quá ngắn
-        "g s" to Result.Ambiguous(listOf(gstore, gservice)),
+        "g s" to Result.None,                     // 2 ký tự: quá ngắn để khớp "bắt đầu bằng"
+        "g se" to Result.Found(gservice),
         "nhạc" to Result.None,                    // "mở nhạc" là YouTube, không phải Máy nghe nhạc
         "video" to Result.None,
         "bài hát em" to Result.None,
@@ -45,6 +46,32 @@ class AppMatcherTest {
     @Test
     fun matchTable() {
         for ((spoken, expected) in cases) assertEquals("\"$spoken\"", expected, AppMatcher.find(spoken, apps))
+    }
+
+    @Test
+    fun ambiguousIsReportedNotGuessed() {
+        val front = App("Camera trước", "a.front")
+        assertEquals(Result.Ambiguous(listOf(cam, front)), AppMatcher.find("camera", listOf(cam, front, zalo)))
+        val dup = App("zalo", "b.zalo")
+        assertEquals(Result.Ambiguous(listOf(zalo, dup)), AppMatcher.find("zalo", listOf(zalo, dup)))
+    }
+
+    /** Nút ▶ vô lăng: mọi tổ hợp (phím, YouTube đang hiện?, có nút Bỏ qua?). */
+    @Test
+    fun wheelKeyTable() {
+        val next = android.view.KeyEvent.KEYCODE_MEDIA_NEXT
+        val prev = android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
+        val cases = listOf(
+            Triple(next, true to true, WheelKey.Decision.SKIP_AD),
+            Triple(next, true to false, WheelKey.Decision.PASS),   // không có quảng cáo: YouTube tự qua bài
+            Triple(next, false to true, WheelKey.Decision.PASS),   // app khác đang hiện
+            Triple(next, false to false, WheelKey.Decision.PASS),
+            Triple(prev, true to true, WheelKey.Decision.PASS),    // nút ◀ không bỏ quảng cáo
+            Triple(prev, true to false, WheelKey.Decision.PASS),
+            Triple(prev, false to true, WheelKey.Decision.PASS),
+            Triple(prev, false to false, WheelKey.Decision.PASS),
+        )
+        for ((key, st, expected) in cases) assertEquals("$key $st", expected, WheelKey.decide(key, st.first, st.second))
     }
 
     @Test

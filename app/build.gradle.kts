@@ -52,6 +52,11 @@ android {
         }
     }
 
+    testOptions {
+        // Test dùng hằng số KeyEvent của Android mà không cần máy ảo.
+        unitTests.isReturnDefaultValues = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
