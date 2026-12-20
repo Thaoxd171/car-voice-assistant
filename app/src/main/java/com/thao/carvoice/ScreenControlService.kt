@@ -26,7 +26,17 @@ class ScreenControlService : AccessibilityService() {
         EventLog.add(this, "Trợ năng đã bật")
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    private var lastKeyAt = 0L
+    private var lastWindow = ""
+
+    /** Trong 20 giây sau một phím cứng: ghi app nào lên trước, để biết phím đó làm đầu xe mở gì. */
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val window = "${event.packageName}/${event.className}"
+        if (window == lastWindow) return
+        lastWindow = window
+        if (System.currentTimeMillis() - lastKeyAt < 20_000) EventLog.add(this, "Sau phím cứng: cửa sổ lên trước = $window")
+    }
     override fun onInterrupt() {}
 
     /** Ghi kết quả một việc bấm rồi báo cho bên nghe (để gửi báo cáo có kết quả, không chờ lần sau). */
@@ -53,8 +63,10 @@ class ScreenControlService : AccessibilityService() {
         if (!event.isPrintingKey && loggedKeys.add(code)) {
             EventLog.add(this, "Phím cứng: ${KeyEvent.keyCodeToString(code)} ($code) thiết bị=${event.device?.name}")
         }
+        if (!event.isPrintingKey) lastKeyAt = System.currentTimeMillis()
         if (code != KeyEvent.KEYCODE_MEDIA_NEXT) return false
         val youtubeInFront = rootInActiveWindow?.packageName?.toString() == YouTube.PACKAGE
+        EventLog.add(this, "Nút ▶: app đang hiện = ${rootInActiveWindow?.packageName}")
         val skip = if (youtubeInFront) findSkip() else null
         return when (WheelKey.decide(code, youtubeInFront, skip != null)) {
             WheelKey.Decision.SKIP_AD -> {
