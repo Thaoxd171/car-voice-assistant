@@ -97,6 +97,11 @@ class VoiceCommandTest {
         "bài số năm" to n(5),
         "bài hai" to n(2),
         "mở bài đầu tiên đi" to n(1),
+        "mở video số 2 trên YouTube đang mở" to n(2),   // câu thật trên xe 2026-12-20, v0.4.5 hiểu sai thành phát
+        "bài thứ ba trong danh sách" to n(3),
+        "mở bài đầu tiên trên màn hình" to n(1),
+        "số 2 trên YouTube" to n(2),
+        "mở bài hát thứ hai trên youtube" to p("thứ hai"),  // "bài hát thứ hai" là tên, không phải vị trí
         // Con số trơn không có danh từ: là từ khoá, không phải vị trí
         "hai" to s("hai"),
         "mở 3" to p("3"),

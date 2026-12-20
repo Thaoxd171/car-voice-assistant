@@ -344,6 +344,8 @@ class VoiceActivity : Activity() {
     }
 
     private fun sendLightReport(name: String) {
+        // Việc bấm bằng Trợ năng xong sau khi màn hình này đóng: gửi thêm một báo cáo có kết quả.
+        ScreenControlService.onResult = { ReportUploader.send(this, "ACTION_RESULT", intent, light = true) {} }
         ReportUploader.send(this, name, intent, light = true) {}
     }
 

@@ -50,7 +50,8 @@ object DeviceReport {
         r.put("trigger", trigger)
         r.put("triggerIntent", safe { intentJson(triggerIntent) })
         r.put("app", safe { appInfo(activity) })
-        r.put("eventLog", safe { JSONArray(EventLog.all(activity)) })
+        r.put("accessibility", safe { accessibilityInfo(activity) })
+            .put("eventLog", safe { JSONArray(EventLog.all(activity)) })
         r.put("build", safe { buildInfo() })
         r.put("screen", safe { screenInfo(activity) })
         r.put("locale", safe {
@@ -79,6 +80,12 @@ object DeviceReport {
         .put("app", safe { appInfo(activity) })
         .put("eventLog", safe { JSONArray(EventLog.all(activity)) })
         .put("speech", safe { speechInfo(activity, activity.packageManager) })
+        .put("accessibility", safe { accessibilityInfo(activity) })
+
+    /** Trợ năng: đã bật trong Cài đặt chưa, và dịch vụ có đang chạy không (hai việc khác nhau). */
+    private fun accessibilityInfo(activity: Activity): JSONObject = JSONObject()
+        .put("enabledInSettings", ScreenControlService.isEnabled(activity))
+        .put("serviceRunning", ScreenControlService.instance != null)
 
     private fun safe(block: () -> Any?): Any =
         try { block() ?: JSONObject.NULL } catch (t: Throwable) { "ERROR: ${t.javaClass.simpleName}: ${t.message}" }

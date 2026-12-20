@@ -29,6 +29,12 @@ class ScreenControlService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() {}
 
+    /** Ghi kết quả một việc bấm rồi báo cho bên nghe (để gửi báo cáo có kết quả, không chờ lần sau). */
+    private fun finished(message: String) {
+        EventLog.add(this, message)
+        try { onResult?.invoke() } catch (_: Throwable) {}
+    }
+
     private var consumedKey = -1
     private val loggedKeys = mutableSetOf<Int>()
 
@@ -52,7 +58,7 @@ class ScreenControlService : AccessibilityService() {
         val skip = if (youtubeInFront) findSkip() else null
         return when (WheelKey.decide(code, youtubeInFront, skip != null)) {
             WheelKey.Decision.SKIP_AD -> {
-                EventLog.add(this, "Nút ▶ vô lăng: bỏ qua quảng cáo (${click(skip!!)})")
+                finished("Nút ▶ vô lăng: bỏ qua quảng cáo (${click(skip!!)})")
                 consumedKey = code
                 true
             }
@@ -72,13 +78,13 @@ class ScreenControlService : AccessibilityService() {
             val node = findSkip()
             if (node != null) {
                 val how = click(node)
-                EventLog.add(this, "Bỏ qua quảng cáo: đã bấm ($how)")
+                finished("Bỏ qua quảng cáo: đã bấm ($how)")
                 return
             }
             if (System.currentTimeMillis() < deadline) {
                 main.postDelayed({ attempt() }, 500)
             } else {
-                EventLog.add(this, "Bỏ qua quảng cáo: không thấy nút. Màn hình có: " + visibleLabels().take(40))
+                finished("Bỏ qua quảng cáo: không thấy nút. Màn hình có: " + visibleLabels().take(40))
             }
         }
         attempt()
@@ -104,13 +110,13 @@ class ScreenControlService : AccessibilityService() {
             val node = best
             if (node != null) {
                 val how = click(node)
-                EventLog.add(this, "Bấm \"$label\": đã bấm ($how) \"${(node.text ?: node.contentDescription)?.take(40)}\" trong ${node.packageName}")
+                finished("Bấm \"$label\": đã bấm ($how) \"${(node.text ?: node.contentDescription)?.take(40)}\" trong ${node.packageName}")
                 return
             }
             if (System.currentTimeMillis() < deadline) {
                 main.postDelayed({ attempt() }, 500)
             } else {
-                EventLog.add(this, "Bấm \"$label\": không thấy. Màn hình có: " + visibleLabels().take(40))
+                finished("Bấm \"$label\": không thấy. Màn hình có: " + visibleLabels().take(40))
             }
         }
         attempt()
@@ -124,13 +130,13 @@ class ScreenControlService : AccessibilityService() {
             if (items.size >= n) {
                 val target = items[n - 1]
                 val how = click(target)
-                EventLog.add(this, "Mở video số $n: đã bấm ($how) \"${target.contentDescription?.take(60)}\"")
+                finished("Mở video số $n: đã bấm ($how) \"${target.contentDescription?.take(60)}\"")
                 return
             }
             if (System.currentTimeMillis() < deadline) {
                 main.postDelayed({ attempt() }, 500)
             } else {
-                EventLog.add(this, "Mở video số $n: chỉ thấy ${items.size} video. Màn hình có: " + visibleLabels().take(40))
+                finished("Mở video số $n: chỉ thấy ${items.size} video. Màn hình có: " + visibleLabels().take(40))
             }
         }
         attempt()
@@ -206,6 +212,8 @@ class ScreenControlService : AccessibilityService() {
     companion object {
         @Volatile var instance: ScreenControlService? = null
             private set
+        /** Được gọi sau mỗi việc bấm (xong hoặc không thấy). */
+        @Volatile var onResult: (() -> Unit)? = null
 
         fun isEnabled(context: Context): Boolean {
             val me = ComponentName(context, ScreenControlService::class.java).flattenToString()

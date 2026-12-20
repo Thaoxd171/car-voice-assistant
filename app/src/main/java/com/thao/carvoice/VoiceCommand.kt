@@ -80,7 +80,17 @@ object VoiceCommand {
     private val ORDINAL_RE = Regex(
         """^(?:(?:mở|phát|bấm|chọn|xem|nghe|bật)\s+)?(?:(bài|video|cái|kết quả|clip)\s+)?(?:số\s+)?(.+)$""")
 
-    private fun ordinal(t: String): Int? {
+    // Chữ thừa sau vị trí: "mở video số 2 trên youtube đang mở".
+    private val ORDINAL_TAILS = listOf("trên youtube đang mở", "trên youtube", "trong youtube", "ở youtube",
+        "đang mở", "đang hiện", "trong danh sách", "trên màn hình", "youtube").sortedByDescending { it.length }
+
+    private fun ordinal(full: String): Int? {
+        var t = full
+        var cut = true
+        while (cut) {
+            cut = false
+            for (tail in ORDINAL_TAILS) if (t.endsWith(" $tail")) { t = t.removeSuffix(tail).trim(); cut = true; break }
+        }
         val m = ORDINAL_RE.matchEntire(t) ?: return null
         val noun = m.groupValues[1]
         val rest = m.groupValues[2].trim()
