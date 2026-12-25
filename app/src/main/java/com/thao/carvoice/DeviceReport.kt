@@ -82,8 +82,19 @@ object DeviceReport {
         .put("speech", safe { speechInfo(activity, activity.packageManager) })
         .put("accessibility", safe { accessibilityInfo(activity) })
 
+    /** Báo cáo chỉ có nhật ký, gửi được từ dịch vụ nền (không cần màn hình nào của app đang mở). */
+    fun collectEvents(context: Context, trigger: String): JSONObject = JSONObject()
+        .put("reportTime", SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date()))
+        .put("trigger", trigger)
+        .put("light", true)
+        .put("app", safe {
+            JSONObject().put("versionName", context.packageManager.getPackageInfo(context.packageName, 0).versionName)
+        })
+        .put("eventLog", safe { JSONArray(EventLog.all(context)) })
+        .put("accessibility", safe { accessibilityInfo(context) })
+
     /** Trợ năng: đã bật trong Cài đặt chưa, và dịch vụ có đang chạy không (hai việc khác nhau). */
-    private fun accessibilityInfo(activity: Activity): JSONObject = JSONObject()
+    private fun accessibilityInfo(activity: Context): JSONObject = JSONObject()
         .put("enabledInSettings", ScreenControlService.isEnabled(activity))
         .put("serviceRunning", ScreenControlService.instance != null)
 

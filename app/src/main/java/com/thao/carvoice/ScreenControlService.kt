@@ -23,7 +23,19 @@ class ScreenControlService : AccessibilityService() {
 
     override fun onServiceConnected() {
         instance = this
-        EventLog.add(this, "Trợ năng đã bật")
+        log("Trợ năng đã bật")
+        scheduleUpload(2_000)
+    }
+
+    // Nhật ký có dòng mới từ dịch vụ này thì tự gửi lên GitHub (gom các dòng trong vài giây thành một lần gửi).
+    private var dirty = false
+    private val uploadLog = Runnable {
+        if (dirty) { dirty = false; ReportUploader.sendEvents(applicationContext, "KEY") }
+    }
+    private fun log(text: String) { EventLog.add(this, text); dirty = true }
+    private fun scheduleUpload(delayMs: Long = 20_000) {
+        main.removeCallbacks(uploadLog)
+        main.postDelayed(uploadLog, delayMs)
     }
 
     private var lastKeyAt = 0L
@@ -35,7 +47,7 @@ class ScreenControlService : AccessibilityService() {
         val window = "${event.packageName}/${event.className}"
         if (window == lastWindow) return
         lastWindow = window
-        if (System.currentTimeMillis() - lastKeyAt < 20_000) EventLog.add(this, "Sau phím cứng: cửa sổ lên trước = $window")
+        if (System.currentTimeMillis() - lastKeyAt < 20_000) log("Sau phím cứng: cửa sổ lên trước = $window")
     }
     override fun onInterrupt() {}
 
@@ -61,12 +73,12 @@ class ScreenControlService : AccessibilityService() {
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return code == consumedKey
         // Ghi mỗi loại phím không phải chữ một lần, để biết nút vô lăng gửi phím gì.
         if (!event.isPrintingKey && loggedKeys.add(code)) {
-            EventLog.add(this, "Phím cứng: ${KeyEvent.keyCodeToString(code)} ($code) thiết bị=${event.device?.name}")
+            log("Phím cứng: ${KeyEvent.keyCodeToString(code)} ($code) thiết bị=${event.device?.name}")
         }
-        if (!event.isPrintingKey) lastKeyAt = System.currentTimeMillis()
+        if (!event.isPrintingKey) { lastKeyAt = System.currentTimeMillis(); scheduleUpload() }
         if (code != KeyEvent.KEYCODE_MEDIA_NEXT) return false
         val youtubeInFront = rootInActiveWindow?.packageName?.toString() == YouTube.PACKAGE
-        EventLog.add(this, "Nút ▶: app đang hiện = ${rootInActiveWindow?.packageName}")
+        log("Nút ▶: app đang hiện = ${rootInActiveWindow?.packageName}")
         val skip = if (youtubeInFront) findSkip() else null
         return when (WheelKey.decide(code, youtubeInFront, skip != null)) {
             WheelKey.Decision.SKIP_AD -> {
@@ -79,6 +91,7 @@ class ScreenControlService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        main.removeCallbacks(uploadLog)
         if (instance === this) instance = null
         super.onDestroy()
     }

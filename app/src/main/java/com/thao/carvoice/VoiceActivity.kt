@@ -42,6 +42,12 @@ class VoiceActivity : Activity() {
     private var trigger = "?"
     private var listenStart = 0L
     private var lastPartial = ""
+    // Số liệu của lượt nghe, ghi vào nhật ký để phân tích từ xa (ngôn ngữ, độ to micro, các chữ tạm…).
+    private var language = LANG_VI
+    private var rmsMax = -100f
+    private var speechBeganMs = -1L
+    private val partials = mutableListOf<String>()
+    private var bundleNotes = ""
     private val decide = Runnable { decideFromPartial() }
     private val noSpeech = Runnable {
         if (listening && lastPartial.isBlank()) fail("Không nghe rõ. Bấm \"Nói lại\" hoặc nút mic.", "không nghe thấy chữ nào sau ${NO_SPEECH_MS / 1000} giây")
@@ -51,7 +57,7 @@ class VoiceActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(Ui.screen(this, center = true) {
             title = text("Mời bạn nói", 40f, Ui.ACCENT, bold = true)
-            text("Ví dụ: \"phát nhạc bolero\" · \"mở bài đầu tiên\" · \"next\" · \"bỏ qua quảng cáo\" · \"mở Vietmap\" · \"bấm đăng nhập\"", 22f, Ui.MUTED, topDp = 8)
+            text("Ví dụ: \"phát nhạc bolero\" · \"mở bài đầu tiên\" · \"next\" · \"bỏ qua quảng cáo\" · \"mở Vietmap\" · \"bấm đăng nhập\" · \"tiếng Anh\" (rồi nói tên bài tiếng Anh)", 22f, Ui.MUTED, topDp = 8)
             heard = text("", 36f, topDp = 24)
             status = text("", 22f, Ui.MUTED, topDp = 16)
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
@@ -85,12 +91,13 @@ class VoiceActivity : Activity() {
     }
 
     /** Bắt đầu một lượt: xin quyền micro nếu cần → hỏi → nghe. */
-    private fun start(reason: String) {
+    private fun start(reason: String, lang: String = LANG_VI) {
         session++
         stopListening()
+        language = lang
         retry.isEnabled = false
         heard.text = ""
-        title.text = "Mời bạn nói"
+        title.text = if (lang == LANG_EN) "Speak English" else "Mời bạn nói"
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             status.text = "Cần quyền micro - bấm \"Cho phép\"."
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
@@ -127,7 +134,7 @@ class VoiceActivity : Activity() {
             @Deprecated("Deprecated in Java")
             override fun onError(id: String?) { main.post { if (s == session && !listening) listen(s) } }
         })
-        engine.speak("Mời bạn nói", TextToSpeech.QUEUE_FLUSH, null, "ask$s")
+        engine.speak(if (language == LANG_EN) "Mời nói tiếng Anh" else "Mời bạn nói", TextToSpeech.QUEUE_FLUSH, null, "ask$s")
         main.postDelayed({ if (s == session && !listening) listen(s) }, 4000)
     }
 
@@ -136,14 +143,21 @@ class VoiceActivity : Activity() {
         listening = true
         listenStart = System.currentTimeMillis()
         lastPartial = ""
+        rmsMax = -100f
+        speechBeganMs = -1L
+        partials.clear()
+        bundleNotes = ""
         main.postDelayed(noSpeech, NO_SPEECH_MS)
         requestAudioFocus()
         val rec = SpeechRecognizer.createSpeechRecognizer(this)
         recognizer = rec
         rec.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) { status.text = "Đang nghe…" }
-            override fun onBeginningOfSpeech() { status.text = "Đang nghe…" }
-            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBeginningOfSpeech() {
+                status.text = "Đang nghe…"
+                if (speechBeganMs < 0) speechBeganMs = System.currentTimeMillis() - listenStart
+            }
+            override fun onRmsChanged(rmsdB: Float) { if (rmsdB > rmsMax) rmsMax = rmsdB }
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {
                 status.text = "Đang hiểu…"
@@ -158,6 +172,8 @@ class VoiceActivity : Activity() {
                 heard.text = text
                 if (text == lastPartial) return
                 lastPartial = text
+                if (partials.size < 12) partials.add(text)
+                bundleNotes = describeBundle(partial)
                 // Chữ đứng yên một lúc thì coi như nói xong: lệnh ngắn chờ ít, tìm kiếm chờ lâu hơn.
                 main.removeCallbacks(decide)
                 main.postDelayed(decide, VoiceCommand.settleDelayMs(text))
@@ -165,6 +181,7 @@ class VoiceActivity : Activity() {
             override fun onResults(results: Bundle?) {
                 if (s != session) return
                 val all = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+                bundleNotes = describeBundle(results)
                 done(all)
             }
             override fun onError(error: Int) {
@@ -174,11 +191,14 @@ class VoiceActivity : Activity() {
         })
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN")
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "vi-VN")
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        // Lượt tiếng Việt: xin bộ nhận dạng Google tự nhận thêm tiếng Anh (tham số không chính thức,
+        // bản Google nào không hỗ trợ thì bỏ qua). Lượt tiếng Anh (sau lệnh "tiếng Anh"): chỉ en-US.
+        if (language == LANG_VI) i.putExtra(EXTRA_ADDITIONAL_LANGUAGES, arrayOf(LANG_EN))
         try {
             rec.startListening(i)
         } catch (t: Throwable) {
@@ -193,9 +213,17 @@ class VoiceActivity : Activity() {
 
     private fun done(all: List<String>, source: String = "kết quả cuối") {
         val seconds = (System.currentTimeMillis() - listenStart) / 100 / 10.0
+        val source = "$source, $language"
+        val details = listenDetails()
         stopListening()
         val best = all.firstOrNull().orEmpty()
         heard.text = best
+        EventLog.add(this, details)
+        if (VoiceCommand.parse(best) == VoiceCommand.Action.ListenEnglish) {
+            EventLog.add(this, "Nghe được ($source, ${seconds}s): ${all.take(3)} → nghe lại bằng tiếng Anh")
+            start("lệnh tiếng Anh", LANG_EN)
+            return
+        }
         // "mở <tên app>": có app trên xe khớp tên thì mở app; không thì hiểu theo lệnh YouTube như cũ.
         val request = VoiceCommand.appRequest(best)
         val match = request?.let { AppMatcher.find(it.appName, launcherApps()) } ?: AppMatcher.Result.None
@@ -215,7 +243,7 @@ class VoiceActivity : Activity() {
                     "YouTube tìm \"${action.query}\" (" + YouTube.search(this, action.query) + ")"
                 }
                 VoiceCommand.Action.OpenYouTube -> { status.text = "Đang mở YouTube"; "mở YouTube (" + YouTube.open(this) + ")" }
-                VoiceCommand.Action.Empty -> null
+                VoiceCommand.Action.Empty, VoiceCommand.Action.ListenEnglish -> null
                 VoiceCommand.Action.MediaNext -> media(KeyEvent.KEYCODE_MEDIA_NEXT, "Qua bài tiếp")
                 VoiceCommand.Action.MediaPrevious -> media(KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Về bài trước")
                 VoiceCommand.Action.MediaPause -> media(KeyEvent.KEYCODE_MEDIA_PAUSE, "Tạm dừng")
@@ -305,10 +333,38 @@ class VoiceActivity : Activity() {
     }
 
     private fun fail(message: String, log: String? = null) {
+        val details = if (listening) listenDetails() else null
         stopListening()
         status.text = message
         retry.isEnabled = true
-        if (log != null) EventLog.add(this, log)
+        if (log != null) {
+            if (details != null) EventLog.add(this, details)
+            EventLog.add(this, log)
+            // Lượt hỏng cũng gửi báo cáo ngay, không chờ tới lượt thành công kế tiếp.
+            ReportUploader.send(this, "VOICE_FAIL", intent, light = true) {}
+        }
+    }
+
+    /** Một dòng số liệu của lượt nghe vừa xong, để đọc từ xa vì sao nghe sai / không nghe được. */
+    private fun listenDetails(): String =
+        "Lượt nghe: ngôn ngữ=$language" + (if (language == LANG_VI) "+$LANG_EN" else "") +
+            " micToNhất=${"%.1f".format(Locale.US, rmsMax)}dB" +
+            " bắtĐầuNói=${if (speechBeganMs < 0) "chưa" else "${speechBeganMs}ms"}" +
+            " chữTạm=${partials.joinToString(" | ")}" +
+            (if (bundleNotes.isNotEmpty()) " thêm={$bundleNotes}" else "")
+
+    /** Mọi thứ bộ nhận dạng trả kèm ngoài câu chữ (độ tin cậy, ngôn ngữ nhận ra… tuỳ bản Google). */
+    private fun describeBundle(b: Bundle?): String {
+        if (b == null) return ""
+        return b.keySet().filter { it != SpeechRecognizer.RESULTS_RECOGNITION }.sorted().joinToString("; ") { k ->
+            @Suppress("DEPRECATION")
+            val v = when (val raw = b.get(k)) {
+                is FloatArray -> raw.joinToString(",") { "%.2f".format(Locale.US, it) }
+                is Array<*> -> raw.joinToString(",")
+                else -> raw.toString()
+            }
+            "${k.substringAfterLast('.')}=${v.take(120)}"
+        }.take(400)
     }
 
     private fun errorText(code: Int): String = when (code) {
@@ -361,5 +417,8 @@ class VoiceActivity : Activity() {
         private const val TAG = "CarVoice"
         private const val REQ_MIC = 1
         private const val NO_SPEECH_MS = 10_000L
+        private const val LANG_VI = "vi-VN"
+        private const val LANG_EN = "en-US"
+        private const val EXTRA_ADDITIONAL_LANGUAGES = "android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES"
     }
 }

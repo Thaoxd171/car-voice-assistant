@@ -26,7 +26,13 @@ object VoiceCommand {
         object MediaPlay : Action()
         /** Bấm nút "Bỏ qua quảng cáo" trên màn hình (cần Trợ năng). */
         object SkipAd : Action()
+        /** Nghe lại câu kế tiếp bằng tiếng Anh (tên bài hát tiếng Anh bộ tiếng Việt nghe sai). */
+        object ListenEnglish : Action()
     }
+
+    // Phải khớp CẢ câu, để "nghe nhạc tiếng anh" vẫn là tìm kiếm.
+    private val ENGLISH = setOf("tiếng anh", "nói tiếng anh", "bằng tiếng anh", "bật tiếng anh", "chuyển tiếng anh",
+        "chuyển sang tiếng anh", "english", "in english")
 
     // Lệnh điều khiển: phải khớp CẢ câu (sau khi bỏ từ đệm cuối câu), để "phát nhạc thiếu nhi" vẫn là tìm kiếm.
     private val MEDIA: Map<String, Action> = buildMap {
@@ -55,11 +61,13 @@ object VoiceCommand {
     private val SEARCH_PREFIXES = listOf(
         "mở youtube và tìm kiếm", "mở youtube và tìm", "mở youtube tìm kiếm", "mở youtube tìm",
         "tìm kiếm trên youtube", "tìm trên youtube", "youtube tìm kiếm", "youtube tìm", "tìm kiếm", "tìm",
+        "search for", "search", "find",
     )
     private val PLAY_PREFIXES = listOf(
         "cho tôi xem", "cho tôi nghe", "cho mình xem", "cho mình nghe", "cho xem", "cho nghe",
         "phát bài hát", "mở bài hát", "nghe bài hát", "bật bài hát", "phát bài", "mở bài", "nghe bài", "bật bài",
         "phát video", "mở video", "xem video", "phát", "mở", "nghe", "bật", "xem",
+        "play the song", "play song", "play",
     )
     private val NEUTRAL_PREFIXES = listOf("mở youtube", "youtube")
     private val PREFIXES: List<Pair<String, Int>> =
@@ -157,6 +165,7 @@ object VoiceCommand {
         var t = stripFillers(normalize(raw))
         if (t.isEmpty()) return Action.Empty
         MEDIA[t]?.let { return it }
+        if (t in ENGLISH) return Action.ListenEnglish
         ordinal(t)?.let { return Action.OpenResult(it) }
         clickLabel(t)?.let { return Action.ClickText(it) }
         val mentionsYouTube = t.contains("youtube")

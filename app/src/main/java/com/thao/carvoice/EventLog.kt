@@ -15,7 +15,7 @@ import java.util.Locale
 object EventLog {
     private const val PREFS = "event_log"
     private const val KEY = "events"
-    private const val MAX = 40
+    private const val MAX = 80
 
     fun add(context: Context, text: String) {
         val line = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()) + "  " + text

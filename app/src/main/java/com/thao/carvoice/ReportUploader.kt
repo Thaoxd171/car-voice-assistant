@@ -1,6 +1,7 @@
 package com.thao.carvoice
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
@@ -39,6 +40,20 @@ object ReportUploader {
         } catch (t: Throwable) {
             JSONObject().put("collectError", t.toString())
         }
+        uploadAsync(trigger, report, onDone)
+    }
+
+    /** Gửi riêng nhật ký từ dịch vụ nền (phím vô lăng, việc bấm trên màn hình). */
+    fun sendEvents(context: Context, trigger: String) {
+        val report = try {
+            DeviceReport.collectEvents(context, trigger)
+        } catch (t: Throwable) {
+            JSONObject().put("collectError", t.toString())
+        }
+        uploadAsync(trigger, report) {}
+    }
+
+    private fun uploadAsync(trigger: String, report: JSONObject, onDone: (String) -> Unit) {
         val main = Handler(Looper.getMainLooper())
         Thread {
             val status = try {
