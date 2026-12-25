@@ -5,6 +5,9 @@ import android.accessibilityservice.GestureDescription
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.Path
+import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
+import android.os.Build
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
@@ -25,6 +28,9 @@ class ScreenControlService : AccessibilityService() {
         instance = this
         log("Trợ năng đã bật")
         scheduleUpload(2_000)
+        if (Build.VERSION.SDK_INT >= 26) try {
+            (getSystemService(Context.AUDIO_SERVICE) as AudioManager).registerAudioPlaybackCallback(playbackWatcher, main)
+        } catch (t: Throwable) { log("Không theo dõi được nguồn phát: $t") }
     }
 
     // Nhật ký có dòng mới từ dịch vụ này thì tự gửi lên GitHub (gom các dòng trong vài giây thành một lần gửi).
@@ -48,7 +54,29 @@ class ScreenControlService : AccessibilityService() {
         if (window == lastWindow) return
         lastWindow = window
         if (System.currentTimeMillis() - lastKeyAt < 20_000) log("Sau phím cứng: cửa sổ lên trước = $window")
+        // Bản chẩn đoán: nút ▶ vô lăng không tới đây dưới dạng phím (báo cáo xe 26-12), nên ghi mọi lần
+        // đổi app lên trước để thấy đầu xe làm gì khi bấm nút đó.
+        val pkg = event.packageName?.toString().orEmpty()
+        if (pkg != lastPackage && pkg != packageName) {
+            lastPackage = pkg
+            log("Cửa sổ lên trước: $window")
+            scheduleUpload()
+        }
     }
+
+    private var lastPackage = ""
+    private var lastPlayers = ""
+
+    /** Bản chẩn đoán: ghi khi số nguồn đang phát nhạc đổi (bấm nút vô lăng có làm app khác phát không). */
+    private val playbackWatcher by lazy { object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
+            val now = configs.orEmpty().map { it.audioAttributes.usage }.sorted().joinToString(",")
+            if (now == lastPlayers) return
+            lastPlayers = now
+            log("Nguồn đang phát (usage): [$now], app lên trước = ${rootInActiveWindow?.packageName}")
+            scheduleUpload()
+        }
+    } }
     override fun onInterrupt() {}
 
     /** Ghi kết quả một việc bấm rồi báo cho bên nghe (để gửi báo cáo có kết quả, không chờ lần sau). */
@@ -92,6 +120,9 @@ class ScreenControlService : AccessibilityService() {
 
     override fun onDestroy() {
         main.removeCallbacks(uploadLog)
+        if (Build.VERSION.SDK_INT >= 26) try {
+            (getSystemService(Context.AUDIO_SERVICE) as AudioManager).unregisterAudioPlaybackCallback(playbackWatcher)
+        } catch (_: Throwable) {}
         if (instance === this) instance = null
         super.onDestroy()
     }
