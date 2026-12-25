@@ -32,10 +32,8 @@ class MainActivity : Activity() {
             text(getString(R.string.howto_title), 30f, bold = true, topDp = 32)
             text(getString(R.string.howto_body), 24f, topDp = 12)
 
+            addView(bigButton("Bật Trợ năng (cần cho nút ▶ vô lăng và bỏ qua quảng cáo)") { openAccessibilitySettings() })
             addView(bigButton(getString(R.string.open_settings)) { openDefaultAppsSettings() })
-            addView(bigButton("Bật Trợ năng (để bỏ qua quảng cáo)") {
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            })
             addView(bigButton("Gửi lại báo cáo đầu xe") { sendReport() })
             addView(bigButton("Kiểm tra cập nhật") { checkUpdate(force = true) })
         })
@@ -49,8 +47,34 @@ class MainActivity : Activity() {
         super.onResume()
         // Mỗi lần quay lại app (kể cả sau khi bật quyền cài ứng dụng) đều kiểm tra bản mới.
         checkUpdate(force = false)
-        a11yStatus.text = if (ScreenControlService.isEnabled(this)) "Trợ năng: đã bật"
-        else "Trợ năng: CHƯA bật - cần để nói \"bỏ qua quảng cáo\""
+        val enabled = ScreenControlService.isEnabled(this)
+        a11yStatus.text = if (enabled) "Trợ năng: đã bật"
+        else "Trợ năng: CHƯA BẬT - nút ▶ vô lăng và \"bỏ qua quảng cáo\" chưa chạy được. Bấm nút \"Bật Trợ năng\" bên dưới, " +
+            "chọn \"${getString(R.string.app_name)}\" rồi gạt Bật."
+        a11yStatus.setTextColor(if (enabled) Ui.MUTED else 0xFFFF5252.toInt())
+        // Vừa đi bật Trợ năng về: ghi kết quả và gửi báo cáo, để biết từ xa đầu xe có cho bật không.
+        if (askedAccessibility) {
+            askedAccessibility = false
+            EventLog.add(this, "Quay lại từ màn hình Trợ năng: đã bật=$enabled, dịch vụ đang chạy=${ScreenControlService.instance != null}")
+            sendReport()
+        }
+    }
+
+    private var askedAccessibility = false
+
+    /** Mở màn hình Trợ năng của đầu xe; ghi lại màn hình nào nhận (đầu xe có thể đã bỏ màn hình này). */
+    private fun openAccessibilitySettings() {
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        val handler = intent.resolveActivity(packageManager)?.flattenToShortString()
+        try {
+            startActivity(intent)
+            askedAccessibility = true
+            EventLog.add(this, "Bấm \"Bật Trợ năng\": mở $handler")
+        } catch (t: Exception) {
+            EventLog.add(this, "Bấm \"Bật Trợ năng\": đầu xe không mở được màn hình Trợ năng ($handler): $t")
+            a11yStatus.text = "Đầu xe không mở được màn hình Trợ năng. Vào Cài đặt của xe và tìm mục Trợ năng / Accessibility."
+            sendReport()
+        }
     }
 
     private fun checkUpdate(force: Boolean) {
