@@ -1,0 +1,97 @@
+{
+  "reportTime": "2026-12-26 07:58:02 +0700",
+  "trigger": "VOICE_RESULT",
+  "light": true,
+  "triggerIntent": {
+    "action": "android.intent.action.VOICE_ASSIST",
+    "categories": [],
+    "data": null,
+    "flags": "0x10a00000",
+    "component": "com.thao.carvoice\/.VoiceActivity",
+    "extras": {}
+  },
+  "app": {
+    "versionName": "0.5.3",
+    "versionCode": 16,
+    "referrer": "android-app:\/\/com.syu.ms"
+  },
+  "eventLog": [
+    "2026-12-20 21:06:56  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 21:07:05  Nghe được (kết quả tạm, 7.1s): [hot music 2027] → YouTube tìm \"hot music 2027\" (app)",
+    "2026-12-20 21:16:17  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-20 21:16:24  Nghe được (kết quả tạm, 6.1s): [Shape Of You] → YouTube tìm \"shape of you\" (app)",
+    "2026-12-21 06:48:39  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-21 06:48:47  Nghe được (kết quả tạm, 6.3s): [hot music] → YouTube tìm \"hot music\" (app)",
+    "2026-12-21 07:02:09  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-21 07:02:20  không nghe thấy chữ nào sau 10 giây",
+    "2026-12-21 07:02:29  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-21 07:02:37  Nghe được (kết quả tạm, 6.0s): [music] → YouTube tìm \"music\" (app)",
+    "2026-12-21 07:07:54  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-21 07:08:05  Nghe được (kết quả tạm, 9.6s): [new music] → YouTube tìm \"new music\" (app)",
+    "2026-12-21 07:09:16  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-21 07:09:23  Nghe được (kết quả tạm, 4.8s): [nhạc trẻ mới nhất] → YouTube tìm \"nhạc trẻ mới nhất\" (app)",
+    "2026-12-25 07:35:14  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 07:35:21  Nghe được (kết quả tạm, 5.3s): [nhạc trẻ mới nhất] → YouTube tìm \"nhạc trẻ mới nhất\" (app)",
+    "2026-12-25 16:14:16  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:14:20  Nghe được (kết quả tạm, 2.4s): [set up you] → YouTube tìm \"set up you\" (app)",
+    "2026-12-25 16:14:25  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:14:30  Nghe được (kết quả tạm, 4.2s): [set âm diệu] → YouTube tìm \"set âm diệu\" (app)",
+    "2026-12-25 16:15:02  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:15:09  Nghe được (kết quả tạm, 5.5s): [Shape Of You] → YouTube tìm \"shape of you\" (app)",
+    "2026-12-25 16:24:16  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:24:28  không nghe thấy chữ nào sau 10 giây",
+    "2026-12-25 16:24:30  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:24:43  Nghe được (kết quả tạm, 11.3s): [em resort flash] → YouTube tìm \"em resort flash\" (app)",
+    "2026-12-25 16:24:45  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:24:56  không nghe thấy chữ nào sau 10 giây",
+    "2026-12-25 16:24:58  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:25:05  Nghe được (kết quả tạm, 5.2s): [Apple shop] → YouTube tìm \"apple shop\" (app)",
+    "2026-12-25 16:25:12  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:25:22  Nghe được (kết quả tạm, 8.9s): [em làm song] → YouTube tìm \"em làm song\" (app)",
+    "2026-12-25 16:25:37  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:25:44  Nghe được (kết quả tạm, 4.7s): [flans] → YouTube tìm \"flans\" (app)",
+    "2026-12-25 16:25:46  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:25:55  Nghe được (kết quả tạm, 7.5s): [ép len] → YouTube tìm \"ép len\" (app)",
+    "2026-12-25 16:25:58  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:26:09  không nghe thấy chữ nào sau 10 giây",
+    "2026-12-25 16:37:03  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-25 16:37:11  Nghe được (kết quả tạm, 6.4s): [Ếch Ngồi Đáy Giếng] → YouTube tìm \"ếch ngồi đáy giếng\" (app)",
+    "2026-12-26 05:48:27  Trợ năng đã bật",
+    "2026-12-26 05:50:21  Trợ năng đã bật",
+    "2026-12-26 05:50:29  Bấm \"Bật Trợ năng\": mở com.android.settings\/.Settings$AccessibilitySettingsActivity",
+    "2026-12-26 05:51:40  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-26 05:51:46  Lượt nghe: ngôn ngữ=vi-VN+en-US micToNhất=9.6dB bắtĐầuNói=1313ms chữTạm=nhạc | nhạc trẻ | nhạc trẻ mới | nhạc trẻ mới nhất thêm={UNSTABLE_TEXT=[]; current_locale=}",
+    "2026-12-26 05:51:46  Nghe được (kết quả tạm, vi-VN, 4.5s): [nhạc trẻ mới nhất] → YouTube tìm \"nhạc trẻ mới nhất\" (app)",
+    "2026-12-26 07:57:53  VoiceActivity mở: action=android.intent.action.VOICE_ASSIST flags=0x10a00000 từ=android-app:\/\/com.syu.ms",
+    "2026-12-26 07:58:02  Lượt nghe: ngôn ngữ=vi-VN+en-US micToNhất=10.0dB bắtĐầuNói=1704ms chữTạm=Shape | Shape Of | Shape Of You thêm={UNSTABLE_TEXT=[]; current_locale=}",
+    "2026-12-26 07:58:02  Nghe được (kết quả tạm, vi-VN, 7.3s): [Shape Of You] → YouTube tìm \"shape of you\" (app)"
+  ],
+  "speech": {
+    "recognitionAvailable": true,
+    "onDeviceRecognitionAvailable": null,
+    "recognitionServices": [
+      {
+        "package": "com.google.android.googlequicksearchbox",
+        "class": "com.google.android.voicesearch.serviceapi.GoogleRecognitionService",
+        "label": "Nhận dạng lời nói của Google",
+        "priority": 0,
+        "isDefault": false
+      }
+    ],
+    "ttsEngines": [
+      {
+        "package": "com.google.android.tts",
+        "class": "com.google.android.apps.speech.tts.googletts.service.GoogleTtsService",
+        "label": "Nhận dạng và tổng hợp giọng nói của Google",
+        "priority": 100,
+        "isDefault": false
+      }
+    ],
+    "recordAudioGranted": true,
+    "hasMicrophoneFeature": true
+  },
+  "accessibility": {
+    "enabledInSettings": false,
+    "serviceRunning": false
+  }
+}
