@@ -67,7 +67,11 @@ class ScreenControlService : AccessibilityService() {
     private var lastKeyAt = 0L
     private var lastWindow = ""
 
-    /** Trong 20 giây sau một phím cứng: ghi app nào lên trước, để biết phím đó làm đầu xe mở gì. */
+    /**
+     * Trong 20 giây sau một phím cứng: ghi app nào lên trước, để biết phím đó làm đầu xe mở gì.
+     * Các loại sự kiện khác (nội dung đổi, cuộn) không xử lý ở đây nhưng vẫn phải đăng ký trong
+     * accessibility_config: không nhận chúng thì Android trả màn hình cũ (nút đã mất vẫn thấy còn).
+     */
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val window = "${event.packageName}/${event.className}"
@@ -227,7 +231,12 @@ class ScreenControlService : AccessibilityService() {
                 if (n.isVisibleToUser && SkipAd.isSkipButton(n.text, n.contentDescription, n.viewIdResourceName)) found.add(n)
             }
         }
-        return found.filterNot { SkipAd.isCountingDown(labelsIn(it)) }.minWithOrNull(
+        // refresh() hỏi thẳng app đang hiện: nút vừa biến mất thì loại, kẻo bấm trúng quảng cáo nằm dưới nó.
+        return found.filter { n ->
+            n.refresh() && n.isVisibleToUser &&
+                SkipAd.isSkipButton(n.text, n.contentDescription, n.viewIdResourceName) &&
+                !SkipAd.isCountingDown(labelsIn(n))
+        }.minWithOrNull(
             compareBy<AccessibilityNodeInfo>({ !it.isClickable }, { n ->
                 Rect().also { n.getBoundsInScreen(it) }.let { it.width().toLong() * it.height() }
             }))
