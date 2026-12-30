@@ -76,9 +76,13 @@ echo "== 10. Tự bỏ qua quảng cáo trên YouTube giả"
 timeout 180 adb install -r fakeyoutube/build/outputs/apk/debug/fakeyoutube-debug.apk
 keep_log
 adb shell am force-stop $PKG   # như đầu xe dừng app; bật lại từ đầu
+sleep 3   # Android gỡ Trợ năng của app vừa bị dừng hơi chậm: bật lại ngay thì bị gỡ mất
+echo "Trợ năng sau khi app bị dừng: [$(adb shell settings get secure enabled_accessibility_services)]"
+adb shell settings delete secure enabled_accessibility_services; sleep 1
 adb shell settings put secure enabled_accessibility_services $A11Y
 adb shell settings put secure accessibility_enabled 1
 wait_service
+echo "Trợ năng trước khi thử quảng cáo: [$(adb shell settings get secure enabled_accessibility_services)]"
 for mode in button text none; do
   keep_log
   adb shell am force-stop com.google.android.youtube
