@@ -31,6 +31,18 @@ Hiện nút mic đang mở Google voice search. Để nút mở app này:
 
 Màn hình chính của app có nút **"Mở Cài đặt ứng dụng mặc định"** để vào nhanh.
 
+## Trợ năng: tự bỏ qua quảng cáo
+
+Bật một lần: mở app → **Bật Trợ năng** → chọn **Trợ lý giọng nói xe** → gạt Bật. Khi YouTube hiện nút "Bỏ qua", app tự bấm.
+
+Trên đầu xe Gotech, Trợ năng bị tắt lại sau một thời gian (báo cáo xe 26-12-2026). Để app tự bật lại, cấp quyền **một lần** từ máy tính đã nối adb với đầu xe:
+
+```bash
+adb shell pm grant com.thao.carvoice android.permission.WRITE_SECURE_SETTINGS
+```
+
+Chưa cấp quyền: bấm nút mic lúc Trợ năng tắt sẽ hiện nhắc màu đỏ và nút bật.
+
 ## Debug: xem nút vô lăng gửi intent gì
 
 Kết nối adb với đầu xe (qua Wi-Fi: `adb connect <ip-đầu-xe>:5555`, nếu đầu xe bật ADB qua mạng), rồi:

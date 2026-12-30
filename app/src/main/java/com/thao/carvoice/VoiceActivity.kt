@@ -16,6 +16,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import android.view.KeyEvent
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -32,6 +33,7 @@ class VoiceActivity : Activity() {
     private lateinit var heard: TextView
     private lateinit var status: TextView
     private lateinit var retry: Button
+    private lateinit var a11yWarning: LinearLayout
 
     private val main = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
@@ -60,6 +62,14 @@ class VoiceActivity : Activity() {
             text("Ví dụ: \"phát nhạc bolero\" · \"mở bài đầu tiên\" · \"next\" · \"bỏ qua quảng cáo\" · \"mở Vietmap\" · \"bấm đăng nhập\" · \"tiếng Anh\" (rồi nói tên bài tiếng Anh)", 22f, Ui.MUTED, topDp = 8)
             heard = text("", 36f, topDp = 24)
             status = text("", 22f, Ui.MUTED, topDp = 16)
+            a11yWarning = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                visibility = View.GONE
+                text("Trợ năng đang TẮT: chưa tự bỏ qua quảng cáo được.", 26f, 0xFFFF5252.toInt(), bold = true, topDp = 24)
+                addView(Ui.button(context, "Bật Trợ năng") { openAccessibilitySettings() })
+            }
+            addView(a11yWarning)
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             retry = Ui.button(context, "Nói lại") { start("nút Nói lại") }
             row.addView(retry)
@@ -81,6 +91,24 @@ class VoiceActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         onTrigger(intent)
+    }
+
+    /** Mỗi lần màn hình này hiện: Trợ năng đang tắt thì tự bật lại, không được thì hiện nhắc màu đỏ. */
+    override fun onResume() {
+        super.onResume()
+        val enabled = Accessibility.ensureEnabled(this, "nút mic")
+        a11yWarning.visibility = if (enabled) View.GONE else View.VISIBLE
+    }
+
+    /** Dừng nghe rồi mở màn hình Trợ năng của đầu xe. */
+    private fun openAccessibilitySettings() {
+        session++
+        stopListening()
+        tts?.stop()
+        retry.isEnabled = true
+        status.text = if (Accessibility.openSettings(this, "màn hình nút mic"))
+            "Chọn \"${getString(R.string.app_name)}\" rồi gạt Bật."
+        else "Đầu xe không mở được màn hình Trợ năng. Vào Cài đặt của xe và tìm mục Trợ năng / Accessibility."
     }
 
     private fun onTrigger(intent: Intent?) {
@@ -320,11 +348,7 @@ class VoiceActivity : Activity() {
     private fun skipAd(): String {
         val service = ScreenControlService.instance
         if (service == null) {
-            status.text = "Cần bật Trợ năng cho app: Cài đặt → Trợ năng → Trợ lý giọng nói xe → Bật."
-            try {
-                startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (_: Exception) {}
+            openAccessibilitySettings()
             return "bỏ qua quảng cáo lỗi: chưa bật Trợ năng"
         }
         status.text = "Bỏ qua quảng cáo"

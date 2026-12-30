@@ -2,23 +2,21 @@ package com.thao.carvoice
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
-import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Path
-import android.media.AudioManager
-import android.media.AudioPlaybackConfiguration
-import android.os.Build
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
+import android.os.SystemClock
+import android.util.Log
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
 /**
- * Dịch vụ Trợ năng: chỉ làm việc khi có lệnh giọng nói (không theo dõi gì khác).
- * Hiện có: bấm nút "Bỏ qua quảng cáo" trên màn hình.
+ * Dịch vụ Trợ năng: bấm nút trên màn hình theo lệnh giọng nói, và tự bấm "Bỏ qua" khi YouTube hiện
+ * quảng cáo bỏ qua được.
  */
 class ScreenControlService : AccessibilityService() {
 
@@ -28,9 +26,31 @@ class ScreenControlService : AccessibilityService() {
         instance = this
         log("Trợ năng đã bật")
         scheduleUpload(2_000)
-        if (Build.VERSION.SDK_INT >= 26) try {
-            (getSystemService(Context.AUDIO_SERVICE) as AudioManager).registerAudioPlaybackCallback(playbackWatcher, main)
-        } catch (t: Throwable) { log("Không theo dõi được nguồn phát: $t") }
+        main.removeCallbacks(autoSkipTick)
+        main.post(autoSkipTick)
+    }
+
+    /** Bị tắt trong Cài đặt thì có dòng này; bị đầu xe dừng hẳn app thì không (để phân biệt từ xa). */
+    override fun onUnbind(intent: Intent?): Boolean {
+        EventLog.add(this, "Trợ năng bị tắt")
+        return super.onUnbind(intent)
+    }
+
+    private val autoSkip = AutoSkip()
+    private val autoSkipTick = object : Runnable {
+        override fun run() {
+            try { autoSkipOnce() } catch (t: Throwable) { Log.w("CarVoice", "Tự bỏ qua quảng cáo lỗi", t) }
+            main.postDelayed(this, AUTO_SKIP_EVERY_MS)
+        }
+    }
+
+    /** YouTube đang hiện nút Bỏ qua thì bấm luôn, không cần nút vô lăng hay lệnh giọng nói. */
+    private fun autoSkipOnce() {
+        val node = findSkip(youtubeOnly = true)
+        if (!autoSkip.shouldClick(SystemClock.uptimeMillis(), node != null)) return
+        log("Tự bỏ qua quảng cáo: lần ${autoSkip.tries} (${clickSkip(node!!)})")
+        if (autoSkip.tries == AutoSkip.MAX_TRIES) log("Nút Bỏ qua vẫn còn. Màn hình có: " + visibleLabels().take(40))
+        scheduleUpload()
     }
 
     // Nhật ký có dòng mới từ dịch vụ này thì tự gửi lên GitHub (gom các dòng trong vài giây thành một lần gửi).
@@ -54,29 +74,8 @@ class ScreenControlService : AccessibilityService() {
         if (window == lastWindow) return
         lastWindow = window
         if (System.currentTimeMillis() - lastKeyAt < 20_000) log("Sau phím cứng: cửa sổ lên trước = $window")
-        // Bản chẩn đoán: nút ▶ vô lăng không tới đây dưới dạng phím (báo cáo xe 26-12), nên ghi mọi lần
-        // đổi app lên trước để thấy đầu xe làm gì khi bấm nút đó.
-        val pkg = event.packageName?.toString().orEmpty()
-        if (pkg != lastPackage && pkg != packageName) {
-            lastPackage = pkg
-            log("Cửa sổ lên trước: $window")
-            scheduleUpload()
-        }
     }
 
-    private var lastPackage = ""
-    private var lastPlayers = ""
-
-    /** Bản chẩn đoán: ghi khi số nguồn đang phát nhạc đổi (bấm nút vô lăng có làm app khác phát không). */
-    private val playbackWatcher by lazy { object : AudioManager.AudioPlaybackCallback() {
-        override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
-            val now = configs.orEmpty().map { it.audioAttributes.usage }.sorted().joinToString(",")
-            if (now == lastPlayers) return
-            lastPlayers = now
-            log("Nguồn đang phát (usage): [$now], app lên trước = ${rootInActiveWindow?.packageName}")
-            scheduleUpload()
-        }
-    } }
     override fun onInterrupt() {}
 
     /** Ghi kết quả một việc bấm rồi báo cho bên nghe (để gửi báo cáo có kết quả, không chờ lần sau). */
@@ -107,10 +106,10 @@ class ScreenControlService : AccessibilityService() {
         if (code != KeyEvent.KEYCODE_MEDIA_NEXT) return false
         val youtubeInFront = rootInActiveWindow?.packageName?.toString() == YouTube.PACKAGE
         log("Nút ▶: app đang hiện = ${rootInActiveWindow?.packageName}")
-        val skip = if (youtubeInFront) findSkip() else null
+        val skip = if (youtubeInFront) findSkip(youtubeOnly = true) else null
         return when (WheelKey.decide(code, youtubeInFront, skip != null)) {
             WheelKey.Decision.SKIP_AD -> {
-                finished("Nút ▶ vô lăng: bỏ qua quảng cáo (${click(skip!!)})")
+                finished("Nút ▶ vô lăng: bỏ qua quảng cáo (${clickSkip(skip!!)})")
                 consumedKey = code
                 true
             }
@@ -120,9 +119,7 @@ class ScreenControlService : AccessibilityService() {
 
     override fun onDestroy() {
         main.removeCallbacks(uploadLog)
-        if (Build.VERSION.SDK_INT >= 26) try {
-            (getSystemService(Context.AUDIO_SERVICE) as AudioManager).unregisterAudioPlaybackCallback(playbackWatcher)
-        } catch (_: Throwable) {}
+        main.removeCallbacks(autoSkipTick)
         if (instance === this) instance = null
         super.onDestroy()
     }
@@ -133,7 +130,7 @@ class ScreenControlService : AccessibilityService() {
         fun attempt() {
             val node = findSkip()
             if (node != null) {
-                val how = click(node)
+                val how = clickSkip(node)
                 finished("Bỏ qua quảng cáo: đã bấm ($how)")
                 return
             }
@@ -218,13 +215,29 @@ class ScreenControlService : AccessibilityService() {
         return list.ifEmpty { listOfNotNull(rootInActiveWindow) }
     }
 
-    private fun findSkip(): AccessibilityNodeInfo? {
+    /**
+     * Nút Bỏ qua đang bấm được (đã hết đếm ngược). Nhiều phần tử khớp (khung + chữ bên trong) thì lấy
+     * phần tử bấm được, rồi tới phần tử nhỏ nhất.
+     */
+    private fun findSkip(youtubeOnly: Boolean = false): AccessibilityNodeInfo? {
+        val found = mutableListOf<AccessibilityNodeInfo>()
         for (root in roots()) {
+            if (youtubeOnly && root.packageName?.toString() != YouTube.PACKAGE) continue
             walk(root) { n ->
-                if (n.isVisibleToUser && SkipAd.isSkipButton(n.text, n.contentDescription, n.viewIdResourceName)) return n
+                if (n.isVisibleToUser && SkipAd.isSkipButton(n.text, n.contentDescription, n.viewIdResourceName)) found.add(n)
             }
         }
-        return null
+        return found.filterNot { SkipAd.isCountingDown(labelsIn(it)) }.minWithOrNull(
+            compareBy<AccessibilityNodeInfo>({ !it.isClickable }, { n ->
+                Rect().also { n.getBoundsInScreen(it) }.let { it.width().toLong() * it.height() }
+            }))
+    }
+
+    /** Mọi chữ / mô tả của phần tử và các phần tử con. */
+    private fun labelsIn(node: AccessibilityNodeInfo): List<CharSequence?> {
+        val out = mutableListOf<CharSequence?>()
+        walk(node) { out.add(it.text); out.add(it.contentDescription) }
+        return out
     }
 
     private inline fun walk(node: AccessibilityNodeInfo, visit: (AccessibilityNodeInfo) -> Unit) {
@@ -237,11 +250,20 @@ class ScreenControlService : AccessibilityService() {
         }
     }
 
-    /** Bấm phần tử (hoặc phần tử cha bấm được); không được thì chạm vào giữa nó. */
-    private fun click(node: AccessibilityNodeInfo): String {
+    /** Bấm nút Bỏ qua: chỉ bấm chính nó hoặc khung vừa sát nó, không bấm lan ra cả vùng quảng cáo. */
+    private fun clickSkip(node: AccessibilityNodeInfo): String {
+        val r = Rect().also { node.getBoundsInScreen(it) }
+        return click(node) { parent ->
+            val p = Rect().also { parent.getBoundsInScreen(it) }
+            SkipAd.isButtonFrame(r.width(), r.height(), p.width(), p.height())
+        }
+    }
+
+    /** Bấm phần tử (hoặc phần tử cha bấm được, nếu cha được phép); không được thì chạm vào giữa nó. */
+    private fun click(node: AccessibilityNodeInfo, allowed: (AccessibilityNodeInfo) -> Boolean = { true }): String {
         var n: AccessibilityNodeInfo? = node
         while (n != null) {
-            if (n.isClickable && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return "click"
+            if (n.isClickable && (n === node || allowed(n)) && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return "click"
             n = n.parent
         }
         val r = Rect().also { node.getBoundsInScreen(it) }
@@ -271,12 +293,6 @@ class ScreenControlService : AccessibilityService() {
         /** Được gọi sau mỗi việc bấm (xong hoặc không thấy). */
         @Volatile var onResult: (() -> Unit)? = null
 
-        fun isEnabled(context: Context): Boolean {
-            val me = ComponentName(context, ScreenControlService::class.java).flattenToString()
-            val enabled = Settings.Secure.getString(context.contentResolver,
-                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
-            return enabled.split(':').any { it.equals(me, true) ||
-                it.equals(me.replace("/com.thao.carvoice.", "/."), true) }
-        }
+        private const val AUTO_SKIP_EVERY_MS = 1_000L
     }
 }

@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "car-voice-assistant"
 include(":app")
+include(":fakeyoutube") // chỉ để test trên máy ảo

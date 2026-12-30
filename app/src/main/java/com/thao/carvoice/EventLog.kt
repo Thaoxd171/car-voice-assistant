@@ -46,5 +46,6 @@ class CarVoiceApp : Application() {
             }
             previous?.uncaughtException(thread, error)
         }
+        Accessibility.ensureEnabled(this, "app khởi động")
     }
 }

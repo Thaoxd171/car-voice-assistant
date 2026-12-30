@@ -95,7 +95,8 @@ object DeviceReport {
 
     /** Trợ năng: đã bật trong Cài đặt chưa, và dịch vụ có đang chạy không (hai việc khác nhau). */
     private fun accessibilityInfo(activity: Context): JSONObject = JSONObject()
-        .put("enabledInSettings", ScreenControlService.isEnabled(activity))
+        .put("enabledInSettings", Accessibility.isEnabled(activity))
+        .put("canSelfEnable", Accessibility.canSelfEnable(activity))
         .put("serviceRunning", ScreenControlService.instance != null)
 
     private fun safe(block: () -> Any?): Any =

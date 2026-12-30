@@ -65,13 +65,58 @@ for mode in "launcher:0x10200000" "installer:0x10000000" "recents:0x10100000"; d
   timeout 60 adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10000000; sleep 3
   expect_voice "VOICE_ASSIST lần 2 kiểu $name"
 done
+# Cất nhật ký vào file rồi mới xoá, để phần kiểm lỗi cuối bài vẫn thấy mọi ca trước.
+keep_log() { adb logcat -d >> $OUT/logcat.txt; adb logcat -c; }
+check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; FAILS=$((FAILS+1)); fi; }
+A11Y=$PKG/$PKG.ScreenControlService
+a11y_on() { adb shell settings get secure enabled_accessibility_services | grep -q "$PKG"; }
+wait_service() { for _ in $(seq 20); do adb logcat -d -s CarVoice | grep -q "Trợ năng đã bật" && return 0; sleep 1; done; echo "(dịch vụ chưa chạy sau 20 giây)"; }
+
+echo "== 10. Tự bỏ qua quảng cáo trên YouTube giả"
+timeout 180 adb install -r fakeyoutube/build/outputs/apk/debug/fakeyoutube-debug.apk
+keep_log
+adb shell am force-stop $PKG   # như đầu xe dừng app; bật lại từ đầu
+adb shell settings put secure enabled_accessibility_services $A11Y
+adb shell settings put secure accessibility_enabled 1
+wait_service
+for mode in button text none; do
+  keep_log
+  adb shell am force-stop com.google.android.youtube
+  timeout 60 adb shell am start -W -n com.google.android.youtube/com.thao.fakeyoutube.AdActivity --es mode $mode
+  sleep 12; shot 10_ad_$mode
+  L=$(adb logcat -d -s FakeYT CarVoice); echo "$L" | grep -E "FakeYT|Bỏ qua|bỏ qua"
+  n=$(echo "$L" | grep -c SKIP_CLICKED)
+  want=1; [ $mode = none ] && want=0
+  check "quảng cáo kiểu $mode: bấm Bỏ qua $n lần (cần $want)" "[ $n -eq $want ]"
+  check "quảng cáo kiểu $mode: không bấm vào quảng cáo, không bấm lúc đếm ngược" "! echo \"\$L\" | grep -qE 'AD_CLICKED|SKIP_TOO_EARLY'"
+done
+
+echo "== 11. Trợ năng bị tắt, app CHƯA có quyền tự bật: nút mic phải hiện nhắc"
+adb shell am force-stop $PKG
+adb shell settings delete secure enabled_accessibility_services
+timeout 60 adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10a00000; sleep 4; shot 11_a11y_off
+adb shell uiautomator dump /sdcard/ui11.xml >/dev/null 2>&1
+UI=$(adb shell cat /sdcard/ui11.xml)
+check "hiện nhắc Trợ năng đang TẮT" "echo \"\$UI\" | grep -q 'Trợ năng đang TẮT'"
+check "có nút Bật Trợ năng" "echo \"\$UI\" | grep -qE 'text=\"(Bật Trợ năng|BẬT TRỢ NĂNG)\"'"
+check "chưa có quyền thì không tự bật" "! a11y_on"
+
+echo "== 12. Trợ năng bị tắt, app ĐÃ có quyền tự bật: bấm nút mic là bật lại"
+adb shell pm grant $PKG android.permission.WRITE_SECURE_SETTINGS
+adb shell am force-stop $PKG
+adb shell settings delete secure enabled_accessibility_services
+keep_log
+timeout 60 adb shell am start -W -a android.intent.action.VOICE_ASSIST -f 0x10a00000; sleep 5; shot 12_a11y_restored
+check "Trợ năng được bật lại trong Cài đặt" a11y_on
+check "dịch vụ chạy lại thật" "adb logcat -d -s CarVoice | grep -q 'Trợ năng đã bật'"
+
 echo "== Event log trong app"
 adb shell run-as $PKG cat shared_prefs/event_log.xml 2>/dev/null | head -c 3000; echo
 
 echo "== Resolve VOICE_ASSIST"
 adb shell cmd package resolve-activity -a android.intent.action.VOICE_ASSIST | head -5
 
-adb logcat -d > $OUT/logcat.txt
+keep_log
 echo "== Crash / CarVoice log"
 grep -E "FATAL|AndroidRuntime|CarVoice|START u0" $OUT/logcat.txt | head -80
 if grep -q "FATAL EXCEPTION" $OUT/logcat.txt && grep -A3 "FATAL EXCEPTION" $OUT/logcat.txt | grep -q "$PKG"; then

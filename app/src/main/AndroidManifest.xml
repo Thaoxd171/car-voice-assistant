@@ -11,6 +11,13 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
+    <!-- Tự bật lại Trợ năng khi đầu xe tắt nó. Chỉ có hiệu lực sau khi cấp một lần từ máy tính:
+         adb shell pm grant com.thao.carvoice android.permission.WRITE_SECURE_SETTINGS -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".CarVoiceApp"
         android:allowBackup="true"
@@ -67,7 +74,17 @@
             </intent-filter>
         </activity>
 
-        <!-- Trợ năng: bấm nút trên màn hình theo lệnh giọng nói (bỏ qua quảng cáo YouTube…) -->
+        <!-- Đầu xe khởi động / app vừa cập nhật: tự bật lại Trợ năng -->
+        <receiver
+            android:name=".RestoreReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Trợ năng: tự bỏ qua quảng cáo YouTube, bấm nút trên màn hình theo lệnh giọng nói -->
         <service
             android:name=".ScreenControlService"
             android:exported="true"
